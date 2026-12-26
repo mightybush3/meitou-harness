@@ -11,8 +11,8 @@ WORK=${1:?usage: run.sh <work folder> [save ...]}
 shift
 [ $# -gt 0 ] || set -- save-ride save-cart
 MOUNTS="$H/../Meitou-Mounts"
-# MEITOU_GAME_DIR: the Meitou version folder (0.47.1). KENSHI_RIDE_DIR: the Steam Workshop folder for Kenshi Ride (3857112386).
-TOOLS=${MEITOU_GAME_DIR:?set MEITOU_GAME_DIR to the Meitou version folder (0.47.1)}/meitou-tools.exe
+# MEITOU_GAME_DIR: the Meitou version folder (e.g. 0.49.1). KENSHI_RIDE_DIR: the Steam Workshop folder for Kenshi Ride (3857112386).
+TOOLS=${MEITOU_GAME_DIR:?set MEITOU_GAME_DIR to the Meitou version folder (e.g. 0.49.1)}/meitou-tools.exe
 KR=${KENSHI_RIDE_DIR:?set KENSHI_RIDE_DIR to the Steam Workshop folder for Kenshi Ride (3857112386)}
 
 dotnet build "$H/MeitouHarness.csproj" -c Release --nologo -v q

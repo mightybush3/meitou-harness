@@ -10,6 +10,8 @@ public sealed class HarnessMod : IMod, IModDataPhase
 {
     public void EditData(ModDataContext context) => HarnessData.Add(context);
 
+    public void EditLateData(ModDataContext context) => HarnessData.Price(context);
+
     public void Initialize(ModContext context)
     {
         // Registration failures throw on purpose: the engine then refuses the mod, which beats half of it running.

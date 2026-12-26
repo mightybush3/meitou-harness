@@ -1,7 +1,7 @@
 # Meitou Harness
 
 A local add-on for [Meitou Vehicle Framework](https://github.com/deseven/MeitouVehicleFramework) (VF): carts and wagons that animals draw.
-Companion track to Meitou Mounts, which never references VF. Built and checked headlessly against Meitou 0.47.1 and VF 0.4.3; **not yet
+Companion track to Meitou Mounts, which never references VF. Built and checked headlessly against Meitou 0.49.1 and VF 0.4.3; **not yet
 tried in game**.
 
 ## What it adds
@@ -12,6 +12,9 @@ tried in game**.
 | **Draft wagon** (one animal, coachman, two 24x24 storages) | "Draft wagon kit": adventure shops, or craft it |
 | **Draft harness**, light / medium / heavy | Animal shops (light, medium), bull shops (medium, heavy), or craft it |
 
+- Base prices: harnesses 600 / 1500 / 3500, cart kit 4000, wagon kit 12000. These design values are the final shop base price,
+  whatever the game's CONSTANTS price multipliers (town and trader factors still apply); where the ingredients are worth more, their
+  worth is the price.
 - Crafting is at the vanilla **Leather Armour Crafting Bench**, after the research **Draft harnesses** (level 2; light and medium
   harness, cart kit) and **Draft wagons** (level 3; heavy harness, wagon kit).
 - A character carrying a kit has **Assemble draft cart / wagon** on their menu. The kit is used up only if the vehicle appears.

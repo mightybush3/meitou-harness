@@ -113,4 +113,12 @@ public class HarnessRulesTests
     [InlineData(true, false, false, false)]
     public void AssemblingNeedsAFreeOwnCharacterWithAKit(bool ownAndAwake, bool busy, bool hasKit, bool allowed) =>
         Assert.Equal(allowed, HarnessRules.AssembleRefusal(ownAndAwake, busy, hasKit) is null);
+
+    [Theory]
+    [InlineData(600, 200, 2f)]
+    [InlineData(4000, 4000, 0f)]
+    [InlineData(600, 900, 0f)]
+    [InlineData(600, 0, null)]
+    public void TheMarginBringsTheIngredientsToTheDesignValueAndIsNeverALoss(int value, float ingredients, float? margin) =>
+        Assert.Equal(margin, HarnessRules.Profitability(value, ingredients));
 }

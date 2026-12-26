@@ -43,6 +43,13 @@ public static class HarnessRules
         return animals.Any(p => p.Width < tier.MinWidth) ? $"the animal is too small for the {tier.Name.ToLowerInvariant()}" : null;
     }
 
+    /// <summary>
+    /// The <c>profitability</c> that prices a crafted item at <paramref name="value"/>: its price is its ingredients' value times one
+    /// plus this. Never below 0, so dear ingredients set the price; null when they are worth nothing and no margin can help.
+    /// </summary>
+    public static float? Profitability(int value, float ingredientValue) =>
+        ingredientValue > 0 ? Math.Max(value / ingredientValue - 1, 0) : null;
+
     /// <summary>Whether a hold belongs to somebody else: another mod's ride or cart seat, which a vehicle seat would overwrite.</summary>
     public static bool HeldByOther(uint? holdOwner, uint frameworkOwner) => holdOwner is { } owner && owner != frameworkOwner;
 

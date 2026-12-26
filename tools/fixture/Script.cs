@@ -4,6 +4,7 @@ using MeitouHarness;
 using Meitou.Simulation;
 using Meitou.Simulation.Carriers;
 using Meitou.Data;
+using Meitou.Data.Gameplay.Economy;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Movement;
@@ -204,6 +205,22 @@ internal sealed class Script(FixtureLog log) : ITickSystem
             Lists(data, "meitou-harness-research-harness", "enable item", id) || Lists(data, "meitou-harness-research-wagon", "enable item", id)));
         Check("shops sell them", Lists(data, "63751-rebirth.mod", "items", HarnessVehicles.CartKit.Id)
             && Lists(data, "64869-rebirth.mod", "items", HarnessRules.Medium.Id) && Lists(data, "50386-rebirth.mod", "items", HarnessVehicles.WagonKit.Id));
+        Prices(data.Db);
+    }
+
+    /// <summary>The engine's own price of each item, as its shops ask it, against the designed one.</summary>
+    private void Prices(GameDatabase db)
+    {
+        PriceConstants k = PriceConstants.FromDatabase(db);
+        foreach ((string id, int value) in HarnessRules.Tiers.Select(t => (t.Id, t.Value)).Concat(HarnessVehicles.Kits.Select(c => (c.Id, c.Value))))
+        {
+            var record = db.Find(id)!;
+            // What the game asked with no margin set: the ingredients alone (their amounts are hundredths).
+            float ingredients = record.GetReferences("ingredients")
+                .Sum(i => ItemValue.Of(db, db.Find(i.TargetStringId)!, 0, true, k) * (i.Values.Value0 / 100f));
+            int price = ItemValue.Of(db, record, 0, true, k);
+            Check($"price of {id}: {price}, designed {value}, ingredients alone {ingredients:F0}", Math.Abs(price - value) <= record.GetReferences("ingredients").Count);
+        }
     }
 
     private static bool Lists(PopulationData data, string record, string list, string target) =>

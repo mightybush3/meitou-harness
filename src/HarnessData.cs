@@ -1,4 +1,5 @@
 using Meitou.Data.Fcs;
+using Meitou.Data.Gameplay.Economy;
 using Meitou.Modding;
 using VehicleFramework.Vehicles;
 
@@ -58,6 +59,39 @@ internal static class HarnessData
         change.Bools["trade item"] = true;
         change.References["ingredients"] = [.. ingredients.Select(i => new FcsReference(i.Item, i.Count * 100, 0, 0))];
         data.Apply(change);
+    }
+
+    /// <summary>
+    /// Sets each item's margin so that the game asks its design value for it. The design value is the final base price, whatever the
+    /// CONSTANTS price multipliers: the game prices a crafted item from its ingredients and <c>profitability</c>, not its <c>value</c>.
+    /// Called in the late pass, so that other mods' changes to the recipes, the ingredients and the multipliers are counted.
+    /// </summary>
+    public static void Price(ModDataContext data)
+    {
+        PriceConstants prices = PriceConstants.FromDatabase(data.Data);
+        var designed = HarnessRules.Tiers.Select(t => (t.Id, t.Value))
+            .Concat(HarnessVehicles.Kits.Select(k => (k.Id, k.Value)));
+        foreach ((string item, int value) in designed)
+        {
+            if (data.Data.Find(item) is not { } record)
+            {
+                data.Log($"no record {item}: it is not priced");
+                continue;
+            }
+
+            float cost = record.GetReferences("ingredients").Sum(i => data.Data.Find(i.TargetStringId) is { } part
+                ? ItemValue.Of(data.Data, part, 0, true, prices) * (i.Values.Value0 / 100f)
+                : 0);
+            if (HarnessRules.Profitability(value, cost) is not { } profitability)
+            {
+                data.Log($"{item}: its ingredients are worth nothing, so it is not priced at {value}");
+                continue;
+            }
+
+            var change = new FcsRecord { StringId = item, RecordType = FcsRecordType.Item, Flags = 1 };
+            change.Floats["profitability"] = profitability;
+            data.Apply(change);
+        }
     }
 
     private static void AddKit(ModDataContext data, Kit kit)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Meitou Vehicle Framework and Mad Beep against Meitou.References 0.47.1 into upstream-build/<id>/ (ready for --mod).
+# Builds Meitou Vehicle Framework and Mad Beep against Meitou.References 0.49.1 into upstream-build/<id>/ (ready for --mod).
 # Sources are exported from the clones in upstream/ at the pinned commits; the clones are not modified. Nothing is installed.
 #
 #   tools/build-upstream.sh            pins below (the v0.4.3 release tags of both, the versions on the Workshop for 0.47.x)
@@ -13,7 +13,7 @@ command -v cygpath >/dev/null && ROOT=$(cygpath -m "$ROOT")
 
 VF_COMMIT=${VF_COMMIT:-v0.4.3}
 MB_COMMIT=${MB_COMMIT:-v0.4.3}
-REF=${MEITOU_GAME_DIR:-${USERPROFILE:-$HOME}/.nuget/packages/meitou.references/0.47.1/assemblies/net11.0/ref}
+REF=${MEITOU_GAME_DIR:-${USERPROFILE:-$HOME}/.nuget/packages/meitou.references/0.49.1/assemblies/net11.0/ref}
 OUT="$ROOT/upstream-build"
 
 # version_of <repo> <commit>: the "version" in that commit's mod/meitou.json, so the build is labelled with what it is.

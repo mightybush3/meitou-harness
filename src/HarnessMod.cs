@@ -34,7 +34,7 @@ public sealed class HarnessMod : IMod, IModDataPhase
 
         try
         {
-            if (!DriveGatePatch.Install(context.Harmony)) context.Log("drive gate off: the framework's engine step was not found");
+            if (!DriveGatePatch.Install(context.Harmony, context.LogError)) context.Log("drive gate off: the framework's engine step was not found");
         }
         catch (Exception e)
         {

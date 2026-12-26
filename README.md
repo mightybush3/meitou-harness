@@ -1,8 +1,8 @@
 # Meitou Harness
 
 A local add-on for [Meitou Vehicle Framework](https://github.com/deseven/MeitouVehicleFramework) (VF): carts and wagons that animals draw.
-Companion track to Meitou Mounts, which never references VF. Built and checked headlessly against Meitou 0.49.1 and VF 0.4.3; **not yet
-tried in game**.
+Companion track to Meitou Mounts, which never references VF. Needs VF 0.5.0 or a later 0.5. Built and checked headlessly against Meitou
+0.50.0 and VF 0.5.0 and 0.5.1; **not yet tried in game**.
 
 ## What it adds
 
@@ -71,11 +71,15 @@ Copy `Local.props.example` to `Local.props` (gitignored) and set `MeitouGameDir`
 ```sh
 git clone https://github.com/deseven/MeitouVehicleFramework upstream/VehicleFramework
 git clone https://github.com/deseven/MeitouMadBeep upstream/MadBeep
-tools/build-upstream.sh                              # VF and Mad Beep v0.4.3 into upstream-build/
+tools/build-upstream.sh                              # VF v0.5.1 and Mad Beep v0.4.3 into upstream-build/
 dotnet build MeitouHarness.csproj -c Release         # out/MeitouHarness/
 dotnet test tests/MeitouHarness.Tests.csproj -c Release
 tools/fixture/run.sh <empty work folder>             # headless; needs Meitou-Mounts built and its testdata
 ```
+
+`tools/build-upstream.sh` builds VF v0.5.1, the version Steam installs; the mod's compiled code is the same against 0.5.0 and 0.5.1. It
+checks that both clones hold the pinned commits before it deletes anything. `VF_CLONE` and `MB_CLONE` name clones kept elsewhere,
+`VF_COMMIT` and `MB_COMMIT` other commits.
 
 `meitou-tools mod-check` does **not** run a mod's data phase, so under it none of the items or researches exist. `tools/runner` is the
 same check with the data phase run first (it calls the tool's own private steps by reflection, so an engine update may break it).
@@ -87,19 +91,36 @@ Nothing is installed by the build. The mods folder below is the `mods/` folder i
 **Before you start:** close the game and back up your saves, `continue-mods.cfg` in the Meitou install folder (the load order Meitou reads) and `data/mods.cfg`. A save that holds VF content should not be expected
 to load after going back to an older VF.
 
-VF and Mad Beep come from the Workshop (0.4.3, for Meitou 0.47.x). `upstream-build/` is only what this mod compiles and is tested
-against; it is not installed.
+VF and Mad Beep come from the Workshop (VF 0.5.1 on 2026-12-26; this mod takes 0.5.0 and any later 0.5). `upstream-build/` is only
+what this mod compiles and is tested against; it is not installed.
+
+**If Meitou refuses this mod** (the log says `Mod MeitouHarness not loaded: needs VehicleFramework …`, as it does when VF is outside
+the range in `meitou.json`), do not save. A save loaded that way comes up without its carts and wagons, without their cargo and fitted
+harness, and without the kits and harnesses characters carry; nothing is put on the ground. The save file itself is unharmed until
+the game writes over it, so fix the versions first and load again.
 
 1. Remove any local `VehicleFramework` or `MadBeep` folder from the mods folder. A local folder with the same name replaces the
    Workshop copy, so an old local build would hide the Workshop update.
 2. Delete the old `MeitouHarness` folder from the mods folder if there is one, then copy `out/MeitouHarness` there.
 3. In the Meitou launcher's mod list, enable **VehicleFramework** and, below it, **MeitouHarness**.
-4. Start the game and check the log for `meitou-harness initialized`, for no `seat guard off` or `drive gate off`, and that the line `VehicleFramework: loaded from …` names the Workshop folder, not a local `VehicleFramework` (the engine logs no VF version).
+4. Start the game and check the log for `meitou-harness initialized`, for no `seat guard off` or `drive gate off`, and that the line `VehicleFramework: loaded from …` names the Workshop folder, not a local `VehicleFramework`. From 0.5.1 on VF logs its own version (`VehicleFramework: version 0.5.1`) and the vehicles it knows (`2 vehicles registered: meitou-harness-cart, meitou-harness-wagon`).
 
 To undo, remove the `MeitouHarness` folder.
 
 ### Version history
 
+- **0.2.0 for VF 0.5 (2026-12-26):** the dependency is now VF `>=0.5.0 <0.6.0`; no code change. `VehicleEngines.Step` gained a third
+  parameter (`bool night`), which the drive gate's patch does not bind, so both patches apply as before; `VehicleRiders.CanSit`,
+  `Vehicle.Definition` and `Vehicle.Riders` are unchanged. Speeds, power, masses, prices, research and shops are the same, and a save
+  made on VF 0.4.3 loads with its carts, harnesses, cargo and riders. What VF itself changed: it now stops a vehicle's "engine" when
+  its driver gets out, and a start takes 1 s from the moment a driver sits down, so a cart whose coachman got out and sat down again
+  does not move in that first second (an order given right after he sat moved the cart 1.03 s later; 0.27 s on VF 0.4.3). From 0.5.1
+  VF's direct control (steering with the right button held) is reworked, and no VF setting restores the old behaviour. The drive
+  still gives nothing backwards above 30 units/s, but the speed now follows how far away the point is: with the point 9 m behind, a
+  cart backs at about 24.5 units/s where it did 26.7, and it keeps backing until the point is 12 m behind it, not 10 m, before it
+  turns round. At full power (the point 10 m or more away) VF no longer brakes: a backing cart peaked at 35 units/s in the test
+  run, against 29.8 before. Forwards, at full power, VF no longer slows for a turn, for turning round, for a slope or for the
+  point; that was not measured for the cart or the wagon.
 - **0.2.0:** retargeted to Meitou 0.47.1 and VF 0.4.3. VF's patched methods (`VehicleEngines.Step`, `VehicleRiders.CanSit`) and the
   properties read (`Vehicle.Definition`, `Vehicle.Riders`) have the same signatures. VF 0.4 seats an animal by its own riding clip (only one whose race data has a `vehicle ride` animation, which a mod must add),
   but not on a seat that walks, so a harnessed animal in the shafts still walks.

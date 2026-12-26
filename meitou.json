@@ -1,0 +1,11 @@
+{
+  // Meitou code-mod manifest. Links Meitou Vehicle Framework (AGPL-3.0), so this mod is AGPL-3.0 too.
+  "id": "meitou-harness",
+  "apiVersion": 10,
+  "version": "0.2.0",
+  "gameVersion": ">=0.49.1 <0.50.0",
+  "assemblies": ["MeitouHarness.dll"],
+  "entry": "MeitouHarness.HarnessMod",
+  "dependencies": [{ "id": "VehicleFramework", "version": ">=0.4.3 <0.5.0" }],
+  "loadAfter": ["VehicleFramework"]
+}

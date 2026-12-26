@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Machine-specific paths: copy Local.props.example to Local.props (gitignored) at the repo root. -->
+  <Import Project="$(MSBuildThisFileDirectory)Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+  <PropertyGroup>
+    <VehicleFrameworkDir Condition="'$(VehicleFrameworkDir)' == ''">$(MSBuildThisFileDirectory)upstream-build/VehicleFramework</VehicleFrameworkDir>
+  </PropertyGroup>
+
+  <!-- Meitou Harness: animal-drawn carts and wagons for Meitou Vehicle Framework 0.4.3. Run tools/build-upstream.sh first.
+       The built mod folder is out/MeitouHarness/; nothing is installed. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>MeitouHarness</AssemblyName>
+    <RootNamespace>MeitouHarness</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutDir>$(MSBuildThisFileDirectory)out\MeitouHarness\</OutDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="0.49.1" />
+    <!-- AGPL-3.0, built from unmodified upstream source; referenced only, the game loads its own copy. -->
+    <Reference Include="VehicleFramework">
+      <HintPath>$(VehicleFrameworkDir)/VehicleFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Header-only data file: the game lists and enables a local mod by it. The records are made in code (src/HarnessData.cs). -->
+    <None Include="data/MeitouHarness.mod" Link="MeitouHarness.mod" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="meshes/**/*" Link="meshes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

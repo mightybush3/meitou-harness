@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Machine-specific paths: copy Local.props.example to Local.props (gitignored) at the repo root. -->
+  <Import Project="$(MSBuildThisFileDirectory)../../Local.props" Condition="Exists('$(MSBuildThisFileDirectory)../../Local.props')" />
+  <PropertyGroup>
+    <VehicleFrameworkDir Condition="'$(VehicleFrameworkDir)' == ''">$(MSBuildThisFileDirectory)../../upstream-build/VehicleFramework</VehicleFrameworkDir>
+  </PropertyGroup>
+
+  <!-- Headless fixture: a scripted mod that drives the add-on under mod-check (run.sh). Not part of the add-on. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutDir>$(MSBuildThisFileDirectory)out\</OutDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="0.47.1" />
+    <Reference Include="VehicleFramework">
+      <HintPath>$(VehicleFrameworkDir)/VehicleFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MeitouHarness">
+      <HintPath>../../out/MeitouHarness/MeitouHarness.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

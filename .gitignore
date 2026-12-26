@@ -1,0 +1,16 @@
+# Upstream clones and their builds (tools/build-upstream.sh)
+upstream/
+upstream-build/
+
+# Build output
+bin/
+obj/
+tools/spike/out/
+out/
+tools/fixture/out/
+tools/runner/out/
+__pycache__/
+
+# Local files, never published
+testdata/
+Local.props

@@ -1,0 +1,11 @@
+{
+  // Phase 0 spike only: run under `meitou-tools mod-check`, never installed.
+  "id": "harness-spike",
+  "apiVersion": 10,
+  "version": "0.0.1",
+  "gameVersion": ">=0.46.2 <0.47.0",
+  "assemblies": ["HarnessSpike.dll"],
+  "entry": "HarnessSpike.SpikeMod",
+  "dependencies": [{ "id": "VehicleFramework", "version": ">=0.3.2 <0.4.0" }],
+  "loadAfter": ["VehicleFramework"]
+}

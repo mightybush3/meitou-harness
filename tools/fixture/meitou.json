@@ -1,0 +1,10 @@
+{
+  // Test fixture only: run under `meitou-tools mod-check` by run.sh, never installed.
+  "id": "harness-fixture",
+  "apiVersion": 10,
+  "version": "0.0.1",
+  "assemblies": ["HarnessFixture.dll"],
+  "entry": "HarnessFixture.FixtureMod",
+  "dependencies": [{ "id": "VehicleFramework", "version": ">=0.4.3" }, { "id": "meitou-harness", "version": ">=0.2.0" }],
+  "loadAfter": ["meitou-harness"]
+}

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Machine-specific paths: copy Local.props.example to Local.props (gitignored) at the repo root. -->
+  <Import Project="$(MSBuildThisFileDirectory)../../Local.props" Condition="Exists('$(MSBuildThisFileDirectory)../../Local.props')" />
+  <PropertyGroup>
+    <VehicleFrameworkDir Condition="'$(VehicleFrameworkDir)' == ''">$(MSBuildThisFileDirectory)../../upstream-build/VehicleFramework</VehicleFrameworkDir>
+  </PropertyGroup>
+
+  <!-- Phase 0 spike (docs/spike.md): a throwaway code mod that drives VF's public API headlessly under mod-check. Not the add-on.
+       Run tools/build-upstream.sh first. Nothing is installed: the mod folder is tools/spike/out/. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutDir>$(MSBuildThisFileDirectory)out\</OutDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="0.46.2" />
+    <Reference Include="VehicleFramework">
+      <HintPath>$(VehicleFrameworkDir)/VehicleFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="out/**;obj/**;bin/**" />
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

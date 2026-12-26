@@ -1,0 +1,58 @@
+using System.Numerics;
+
+namespace MeitouHarness;
+
+/// <summary>A draft harness. <paramref name="MinWidth"/> is the narrowest animal it fits (<see cref="HarnessRules.Width"/>).</summary>
+public sealed record HarnessTier(string Id, string Name, float MinWidth, float Watts, int Value, float Weight);
+
+/// <summary>
+/// What sits in one shaft seat. A person takes the seat too but pulls nothing. <paramref name="Width"/> is null for an animal
+/// whose mesh has not been measured.
+/// </summary>
+public readonly record struct Puller(bool Animal, float? Width);
+
+/// <summary>The rules that need no game types, so the tests run them as they are.</summary>
+public static class HarnessRules
+{
+    // Widths in units of 10 cm. Goats are 4.4 (teen) to 6.5 (adult), bonedogs 9 to 12 grown, bulls 13 to 14, a grown land bat 16,
+    // a grown Garru 17 to 21.
+    public static readonly HarnessTier Light = new("meitou-harness-light", "Light draft harness", 4f, 700, 600, 4);
+    public static readonly HarnessTier Medium = new("meitou-harness-medium", "Medium draft harness", 8.5f, 1500, 1500, 8);
+    public static readonly HarnessTier Heavy = new("meitou-harness-heavy", "Heavy draft harness", 12f, 3000, 3500, 16);
+
+    public static readonly IReadOnlyList<HarnessTier> Tiers = [Light, Medium, Heavy];
+
+    /// <summary>
+    /// The widest animal the shafts take, whatever the harness: wider ones are drawn through the wood (a wider shaft set is not
+    /// made yet). The shafts are 21.3 apart; the little over is for a full-grown pack Garru (21.4), whose widest point is above them.
+    /// </summary>
+    public const float MaxWidth = 22;
+
+    public static HarnessTier? Tier(string componentId) => Tiers.FirstOrDefault(t => t.Id == componentId);
+
+    /// <summary>How wide an animal with the body mesh at <paramref name="meshPath"/> is at its age scale; null when unmeasured.</summary>
+    public static float? Width(string meshPath, float ageScale) => AnimalWidths.Of(meshPath) * ageScale;
+
+    /// <summary>Why a wagon with this harness may not move (English), or null when it may.</summary>
+    public static string? Refusal(HarnessTier tier, IReadOnlyList<Puller> shafts)
+    {
+        var animals = shafts.Where(p => p.Animal).ToList();
+        if (animals.Count == 0) return "no animal in the shafts";
+        if (animals.Any(p => p.Width is null)) return "the shafts were not made for that kind of animal";
+        if (animals.Any(p => p.Width > MaxWidth)) return "the animal is too big for the shafts";
+        return animals.Any(p => p.Width < tier.MinWidth) ? $"the animal is too small for the {tier.Name.ToLowerInvariant()}" : null;
+    }
+
+    /// <summary>Whether a hold belongs to somebody else: another mod's ride or cart seat, which a vehicle seat would overwrite.</summary>
+    public static bool HeldByOther(uint? holdOwner, uint frameworkOwner) => holdOwner is { } owner && owner != frameworkOwner;
+
+    /// <summary>Whether a new vehicle reaching <paramref name="extent"/> round <paramref name="at"/> touches none of the others.</summary>
+    public static bool Clear(Vector2 at, float extent, IEnumerable<(Vector2 At, float Extent)> others) =>
+        others.All(o => Vector2.Distance(at, o.At) >= extent + o.Extent);
+
+    /// <summary>Why a character cannot assemble a kit (English), or null when it can.</summary>
+    public static string? AssembleRefusal(bool ownAndAwake, bool busy, bool hasKit) =>
+        !ownAndAwake ? "that character cannot do it" :
+        busy ? "they must be on their own feet" :
+        !hasKit ? "they carry no kit" : null;
+}

@@ -1,8 +1,10 @@
 # Meitou Harness
 
+**Requires the Meitou client. This is not a vanilla Kenshi mod.**
+
 A local add-on for [Meitou Vehicle Framework](https://github.com/deseven/MeitouVehicleFramework) (VF): carts and wagons that animals draw.
 Companion track to Meitou Mounts, which never references VF. Needs VF 0.5.0 or a later 0.5. Built and checked headlessly against Meitou
-0.50.0 and VF 0.5.0 and 0.5.1; **not yet tried in game**.
+0.52.0 and VF 0.5.1 (before that, against Meitou 0.50.0 and VF 0.5.0 and 0.5.1); **not yet tried in game**.
 
 ## What it adds
 

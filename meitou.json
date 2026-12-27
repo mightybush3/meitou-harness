@@ -3,7 +3,7 @@
   "id": "meitou-harness",
   "apiVersion": 10,
   "version": "0.2.0",
-  "gameVersion": ">=0.52.0 <0.53.0",
+  "gameVersion": ">=0.53.0",
   "assemblies": ["MeitouHarness.dll"],
   "entry": "MeitouHarness.HarnessMod",
   "dependencies": [{ "id": "VehicleFramework", "version": ">=0.5.0 <0.6.0" }],

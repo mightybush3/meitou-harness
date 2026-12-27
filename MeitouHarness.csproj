@@ -21,7 +21,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Meitou.References" Version="0.52.0" />
+    <PackageReference Include="Meitou.References" Version="0.53.0" />
     <!-- AGPL-3.0, built from unmodified upstream source; referenced only, the game loads its own copy. -->
     <Reference Include="VehicleFramework">
       <HintPath>$(VehicleFrameworkDir)/VehicleFramework.dll</HintPath>

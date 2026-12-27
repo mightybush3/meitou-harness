@@ -6,6 +6,21 @@ A local add-on for [Meitou Vehicle Framework](https://github.com/deseven/MeitouV
 Companion track to Meitou Mounts, which never references VF. Needs Meitou 0.53.0 or later and VF 0.5.0 or a
 later 0.5. Built and checked headlessly against Meitou 0.53.0 and VF 0.5.2; **not yet tried in game**.
 
+## About this project: AI made
+
+All of the code in this repository was written by AI, and it's heavily vibe coded. Most of the ideas, design and
+balancing are mine.
+
+It's 100% open source. Anyone, human or otherwise, is free to use it, change it and build on it under the terms in
+[LICENSE](LICENSE).
+
+Two favors I'd ask, though they aren't conditions:
+
+- **Credit me** with a link to this repository if you use my ideas.
+- **Show me what you make.** Open an issue here with a link, so I can follow your progress.
+
+If you can do what the AI and I are doing, but 10x better, please do. I'd love to see it.
+
 ## What it adds
 
 | Thing | How you get it |
@@ -166,4 +181,4 @@ AGPL-3.0 (`LICENSE`), because this project links VF. It is for local use; if it 
 
 - Meitou Vehicle Framework and Mad Beep, Copyright (C) 2026 Ivan Novohatski (https://d7.wtf/), AGPL-3.0. Used unmodified, built from
   source. VF's own third-party notices are in its `mod/THIRD_PARTY_NOTICES.md`.
-- Meitou Client (the engine) by VlcekM, GPL-3.0.
+- [Meitou Client](https://github.com/VlcekM/MeitouClient) (the engine) by VlcekM, GPL-3.0.

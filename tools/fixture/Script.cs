@@ -7,6 +7,7 @@ using Meitou.Data;
 using Meitou.Data.Gameplay.Economy;
 using Meitou.Simulation.Bodies;
 using Meitou.Simulation.Items;
+using Meitou.Simulation.Locks;
 using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
@@ -22,7 +23,8 @@ namespace HarnessFixture;
 /// </summary>
 internal sealed class Script(FixtureLog log) : ITickSystem
 {
-    private const string GarruCharacter = "42201-rebirth.mod", LandBat = "97572-Newwworld.mod", IronSpider = "42069-small_changes_otto.mod";
+    internal const string GarruCharacter = "42201-rebirth.mod", LandBat = "97572-Newwworld.mod";
+    private const string IronSpider = "42069-small_changes_otto.mod";
     private const float Still = 10, MostRoll = 30;
     private const int CoachSeat = 0, ShaftSeat = 1;
 
@@ -31,6 +33,7 @@ internal sealed class Script(FixtureLog log) : ITickSystem
     private CharacterId _coach, _garru, _bat, _spider;
     private Vector3 _from;
     private float _heading = 1;
+    private Vector3 _beforeBed;
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
@@ -64,13 +67,36 @@ internal sealed class Script(FixtureLog log) : ITickSystem
                 break;
             case 47: Check("no kit, no vehicle", log.Spawned.Count == 1); break;
 
-            case 50:
+            case 48:
                 Give(world, _coach, HarnessVehicles.WagonKit.Id);
+                Cold(world, _coach).ModHold = new CharacterHold(new CarrierId(CarrierId.OwnerOf("harness-fixture-other"), 1));
+                Enqueue(world, new AssembleKitCommand(_coach, HarnessVehicles.WagonKit.Id) { Tick = world.Tick });
+                break;
+            case 50:
+                Check("held by another mod, no assembly", log.Spawned.Count == 1 && Carries(world, _coach, HarnessVehicles.WagonKit.Id));
+                Cold(world, _coach).ModHold = PauseHold();
                 Enqueue(world, new AssembleKitCommand(_coach, HarnessVehicles.WagonKit.Id) { Tick = world.Tick });
                 break;
             case 53:
-                Check("the wagon kit assembles a wagon", log.Spawned.Count == 2 && View(world, vehicles, log.Spawned[1]).Definition.Id == HarnessVehicles.WagonId);
+                Cold(world, _coach).ModHold = null;
+                Check("paused by a horn, the wagon kit assembles a wagon", log.Spawned.Count == 2 && View(world, vehicles, log.Spawned[1]).Definition.Id == HarnessVehicles.WagonId);
                 break;
+
+            // Lying in a bed the character is not on its feet. The engine's own way in: a state set by hand is cleared before the order runs.
+            case 54:
+                Give(world, _coach, HarnessVehicles.CartKit.Id);
+                _beforeBed = Position(world, _coach);
+                Check("the coachman lies down in a bed", world.Fixtures.All.Any(bed => world.Fixtures.EnterBed(world, _coach, bed)));
+                world.TakeMessages();
+                Enqueue(world, new AssembleKitCommand(_coach, HarnessVehicles.CartKit.Id) { Tick = world.Tick });
+                break;
+            case 57:
+                Check("in a bed, no assembly and the kit stays", log.Spawned.Count == 2 && Carries(world, _coach, HarnessVehicles.CartKit.Id)
+                    && world.TakeMessages().Any(m => m.Contains("on their own feet")));
+                world.Fixtures.LeaveBed(world, _coach);
+                Place(world, _coach, _beforeBed);
+                break;
+
             case 60:
                 var apart = View(world, vehicles, Cart()).Position - View(world, vehicles, log.Spawned[1]).Position;
                 Check($"the two were not assembled into each other (apart {apart.Length():F0}, upright)",
@@ -206,6 +232,7 @@ internal sealed class Script(FixtureLog log) : ITickSystem
         Check("shops sell them", Lists(data, "63751-rebirth.mod", "items", HarnessVehicles.CartKit.Id)
             && Lists(data, "64869-rebirth.mod", "items", HarnessRules.Medium.Id) && Lists(data, "50386-rebirth.mod", "items", HarnessVehicles.WagonKit.Id));
         Prices(data.Db);
+        ShopFit.Run(data, log);
     }
 
     /// <summary>The engine's own price of each item, as its shops ask it, against the designed one.</summary>
@@ -273,15 +300,31 @@ internal sealed class Script(FixtureLog log) : ITickSystem
         bool free = vehicles.Seat(world, wagon, _coach, CoachSeat);
         Check("control: the same character, free, takes the seat", free);
         vehicles.Unseat(world, _coach);
+
+        // The framework's own pause after a horn: the character is still on its feet.
+        coach.ModHold = PauseHold();
+        Check("one paused by a vehicle horn takes the seat", vehicles.Seat(world, wagon, _coach, CoachSeat));
+        vehicles.Unseat(world, _coach);
     }
 
-    private static float? Width(World world, CharacterId who)
+    /// <summary>
+    /// The hold the framework really uses, read from it: a copy of the name would still pass after a rename that broke the seat guard.
+    /// </summary>
+    internal static CharacterHold PauseHold()
+    {
+        FieldInfo? carrier = typeof(VehicleSystem).Assembly.GetType("VehicleFramework.Vehicles.VehicleHorns")
+            ?.GetField("PauseCarrier", BindingFlags.Static | BindingFlags.NonPublic);
+        return new((CarrierId)(carrier?.GetValue(null)
+            ?? throw new InvalidOperationException("the framework has no VehicleHorns.PauseCarrier any more")));
+    }
+
+    internal static float? Width(World world, CharacterId who)
     {
         CharacterCold cold = Cold(world, who);
         return HarnessRules.Width(cold.Appearance?.BodyMesh ?? "", cold.Animal?.Scale(cold.ShownAge) ?? 1);
     }
 
-    private static CharacterId Spawn(World world, string record)
+    internal static CharacterId Spawn(World world, string record)
     {
         var squad = world.Squads.Find(world.Player.Squad)!;
         var at = world.Characters.TryResolveNext(squad.Leader, out int leader) ? world.Characters.Next[leader].Position : default;
@@ -292,7 +335,7 @@ internal sealed class Script(FixtureLog log) : ITickSystem
     }
 
     /// <summary>Age 1 is grown, 0.5 a teen.</summary>
-    private static void Grow(World world, CharacterId who, float age = 1)
+    internal static void Grow(World world, CharacterId who, float age = 1)
     {
         if (!BodySystem.SetAnimalAge(Cold(world, who), age, refreshLook: true)) throw new InvalidOperationException("could not set the age");
     }
@@ -312,23 +355,26 @@ internal sealed class Script(FixtureLog log) : ITickSystem
         vehicles.Unseat(world, animal);
     }
 
-    private static CharacterCold Cold(World world, CharacterId id) =>
+    internal static CharacterCold Cold(World world, CharacterId id) =>
         world.Characters.TryResolveNext(id, out int slot) ? world.Characters.Cold(slot)! : throw new InvalidOperationException("character gone");
 
-    private static void Place(World world, CharacterId who, Vector3 at)
+    private static Vector3 Position(World world, CharacterId who) =>
+        world.Characters.TryResolveNext(who, out int slot) ? world.Characters.Next[slot].Position : throw new InvalidOperationException("character gone");
+
+    internal static void Place(World world, CharacterId who, Vector3 at)
     {
         CharacterTable table = world.Characters;
         if (!table.TryResolveNext(who, out int slot)) throw new InvalidOperationException("character gone");
         table.Place(slot, at, table.Next[slot].Yaw, (CharacterTask)table.Next[slot].Task);
     }
 
-    private static void Give(World world, CharacterId who, string record)
+    internal static void Give(World world, CharacterId who, string record)
     {
         ItemInstance item = world.SystemOf<ProductionSystem>()!.Items.Create(record) ?? throw new InvalidOperationException("no item " + record);
         if (!Cold(world, who).Inventory!.Add(item)) throw new InvalidOperationException("no room for " + record);
     }
 
-    private static bool Carries(World world, CharacterId who, string record) =>
+    internal static bool Carries(World world, CharacterId who, string record) =>
         Cold(world, who).Inventory!.Searched(carriedBags: false).Any(i => i.Record == record);
 
     /// <summary>The player's own path: the harness from the coachman's inventory into the slot.</summary>
@@ -376,10 +422,10 @@ internal sealed class Script(FixtureLog log) : ITickSystem
         steer.Invoke(route, [point, how]);
     }
 
-    private static float Distance(Vector3 a, Vector3 b) => Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z));
+    internal static float Distance(Vector3 a, Vector3 b) => Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z));
 
     private void Check(string what, bool ok) => log.Info($"{(ok ? "PASS" : "FAIL")} {what}");
 
-    private static VehicleSnapshot View(World world, VehicleSystem vehicles, VehicleId vehicle) =>
+    internal static VehicleSnapshot View(World world, VehicleSystem vehicles, VehicleId vehicle) =>
         vehicles.View(world, vehicle) ?? throw new InvalidOperationException("the vehicle is gone");
 }

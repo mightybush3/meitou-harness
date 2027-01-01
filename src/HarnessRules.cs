@@ -44,18 +44,40 @@ public static class HarnessRules
     }
 
     /// <summary>
+    /// Whether an animal whose walk ended at <paramref name="at"/> reached the shaft point: a walk can end about 10 units short.
+    /// </summary>
+    public static bool AtShafts(Vector2 at, Vector2 shafts) => Vector2.Distance(at, shafts) <= 12;
+
+    /// <summary>
     /// The <c>profitability</c> that prices a crafted item at <paramref name="value"/>: its price is its ingredients' value times one
     /// plus this. Never below 0, so dear ingredients set the price; null when they are worth nothing and no margin can help.
     /// </summary>
     public static float? Profitability(int value, float ingredientValue) =>
         ingredientValue > 0 ? Math.Max(value / ingredientValue - 1, 0) : null;
 
-    /// <summary>Whether a hold belongs to somebody else: another mod's ride or cart seat, which a vehicle seat would overwrite.</summary>
-    public static bool HeldByOther(uint? holdOwner, uint frameworkOwner) => holdOwner is { } owner && owner != frameworkOwner;
+    /// <summary>
+    /// Whether a hold belongs to somebody else: another mod's ride or cart seat, which a vehicle seat would overwrite. The framework's
+    /// own two (its seats, and the short pause after stepping out of a horn's way) do not count.
+    /// </summary>
+    public static bool HeldByOther(uint? holdOwner, uint frameworkOwner, uint pauseOwner) =>
+        holdOwner is { } owner && owner != frameworkOwner && owner != pauseOwner;
 
     /// <summary>Whether a new vehicle reaching <paramref name="extent"/> round <paramref name="at"/> touches none of the others.</summary>
     public static bool Clear(Vector2 at, float extent, IEnumerable<(Vector2 At, float Extent)> others) =>
         others.All(o => Vector2.Distance(at, o.At) >= extent + o.Extent);
+
+    /// <summary>
+    /// Why a cart or wagon may not be packed up (English), or null when it may. Removing it destroys whatever is in it, so it must be
+    /// empty; and a new one is whole, so a damaged one would be repaired for nothing.
+    /// </summary>
+    public static string? PackRefusal(bool wrecked, float speed, bool hitched, bool manned, int items, bool held, bool damaged) =>
+        wrecked ? "it is wrecked" :
+        MathF.Abs(speed) > 5 ? "it is still moving" : // 5 units/s = the framework's 0.5 m/s exit speed
+        hitched ? "an animal is still hitched to it" :
+        manned ? "somebody is in it" :
+        items > 0 ? "there are still items in it" :
+        held ? "somebody is still holding an item from it" :
+        damaged ? "it must be repaired first" : null;
 
     /// <summary>Why a character cannot assemble a kit (English), or null when it can.</summary>
     public static string? AssembleRefusal(bool ownAndAwake, bool busy, bool hasKit) =>

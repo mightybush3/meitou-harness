@@ -16,6 +16,11 @@ internal static class SeatGuardPatch
 
     private static readonly uint Framework = CarrierId.OwnerOf(VehicleFrameworkMod.Id);
 
+    /// <summary>The framework's hold on one who stepped out of a honking vehicle's way (internal there, so its name is repeated).</summary>
+    private static readonly uint Pause = CarrierId.OwnerOf(VehicleFrameworkMod.Id + ".pause");
+
+    public static bool HeldByOther(CharacterCold? cold) => HarnessRules.HeldByOther(cold?.ModHold?.By.Owner, Framework, Pause);
+
     public static bool Install(Harmony harmony)
     {
         if (AccessTools.Method(Target) is not { } method) return false;
@@ -27,7 +32,7 @@ internal static class SeatGuardPatch
     {
         try
         {
-            if (!HarnessRules.HeldByOther(world.Characters.Cold(slot)?.ModHold?.By.Owner, Framework)) return true;
+            if (!HeldByOther(world.Characters.Cold(slot))) return true;
             __result = false;
             return false;
         }

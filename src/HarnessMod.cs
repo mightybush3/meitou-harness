@@ -18,6 +18,7 @@ public sealed class HarnessMod : IMod, IModDataPhase
         var framework = context.Dependency<VehicleFrameworkMod>(VehicleFrameworkMod.Id)
             ?? throw new InvalidOperationException("Vehicle Framework is not loaded");
         foreach (ComponentDefinition harness in HarnessVehicles.Harnesses) framework.AddComponent(harness);
+        framework.AddComponent(HarnessVehicles.BedSeats);
         framework.AddVehicle(HarnessVehicles.Cart());
         framework.AddVehicle(HarnessVehicles.Wagon());
         VehicleComponents.AddPickerCategories(context, HarnessVehicles.Harnesses);
@@ -42,6 +43,9 @@ public sealed class HarnessMod : IMod, IModDataPhase
         }
 
         var shared = new KitView();
+        framework.AddListener(shared);
+        // Ahead of the framework's system, so that a board order is still there to be dealt out.
+        context.AddSystem("harness-boarding", _ => new BoardingOrders(context.LogError), SystemAnchor.Before(StandardParts.Animation));
         context.AddSystem("harness", _ => new HarnessSystem(shared, context.LogError), SystemAnchor.End);
         context.AddUi(new KitMenu(shared));
         context.Log("meitou-harness initialized: draft cart and wagon, 3 harness tiers");

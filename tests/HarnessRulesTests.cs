@@ -97,8 +97,9 @@ public class HarnessRulesTests
     [InlineData(null, false)]
     [InlineData(7u, false)]
     [InlineData(8u, true)]
+    [InlineData(9u, false)]
     public void OnlyAnotherModsHoldBlocksASeat(uint? owner, bool blocked) =>
-        Assert.Equal(blocked, HarnessRules.HeldByOther(owner, frameworkOwner: 7));
+        Assert.Equal(blocked, HarnessRules.HeldByOther(owner, frameworkOwner: 7, pauseOwner: 9));
 
     [Theory]
     [InlineData(40, true)]
@@ -121,4 +122,18 @@ public class HarnessRulesTests
     [InlineData(600, 0, null)]
     public void TheMarginBringsTheIngredientsToTheDesignValueAndIsNeverALoss(int value, float ingredients, float? margin) =>
         Assert.Equal(margin, HarnessRules.Profitability(value, ingredients));
+
+    [Theory]
+    [InlineData(false, 0, false, false, 0, false, false, null)]
+    [InlineData(false, -5, false, false, 0, false, false, null)]
+    [InlineData(true, 30, true, true, 1, false, true, "it is wrecked")]
+    [InlineData(false, -6, true, true, 1, false, true, "it is still moving")]
+    [InlineData(false, 0, true, true, 1, false, true, "an animal is still hitched to it")]
+    [InlineData(false, 0, false, true, 1, false, true, "somebody is in it")]
+    [InlineData(false, 0, false, false, 1, false, true, "there are still items in it")]
+    [InlineData(false, 0, false, false, 0, false, true, "it must be repaired first")]
+    [InlineData(false, 0, false, false, 0, true, false, "somebody is still holding an item from it")]
+    public void OnlyAWholeEmptyStandingCartIsPackedUp(
+        bool wrecked, float speed, bool hitched, bool manned, int items, bool held, bool damaged, string? refusal) =>
+        Assert.Equal(refusal, HarnessRules.PackRefusal(wrecked, speed, hitched, manned, items, held, damaged));
 }

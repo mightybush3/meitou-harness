@@ -6,6 +6,38 @@ What changes for players, newest first. The form follows [Keep a Changelog 1.1.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
+Needs Meitou 0.53.0 or later and Vehicle Framework 0.5.
+
+### Added
+
+- The draft wagon carries four passengers besides its coachman. They sit on the wagon bed. Several can board at once, or you can pick
+  a seat in the Board menu.
+- An empty cart or wagon can be packed back into its kit with Pack up on its menu. It must stand still, with no animal hitched, nobody
+  in it, nothing in its storage or held on the mouse out of it, and no damage. You get the kit and the fitted harness back; what does
+  not fit lies at your feet.
+
+### Changed
+
+- Wagons no longer move by themselves in a fight: their combat AI is off, so that a passenger cannot take over the reins. You can turn
+  it back on; a passenger then drives if the coachman is knocked out. Wagons from older saves are switched off too, unless you had
+  already chosen a combat setting for them.
+- Wagons in older saves get the new seats when loaded. The coachman and the animal keep their places; a person who stood in a wagon's
+  shafts moves to the bed.
+- When several board a wagon together, the animal gets the shafts and each person a seat.
+- The wagon's vehicle window shows a Bed seats part, which cannot be taken out.
+- A kit can no longer be assembled from a bed, a cage or a vehicle's deck. Packing up follows the same rule: the character must be on
+  their own feet.
+- If you go back to 0.2.0 after saving with 0.3.0, everyone riding a wagon is left standing.
+
+### Fixed
+
+- An animal sent to the shafts from the front or the side is now hitched. Before, it walked there and stayed unhitched.
+- A character or animal that has just stepped out of the way of another vehicle's horn can now take a seat, be hitched or assemble a kit
+  at once. Before, that failed until the short pause was over.
+- The mod's text in the launcher names the Vehicle Framework it really needs (0.5).
+
 ## [0.2.0] - 2026-12-24
 
 Needs Meitou 0.53.0 or later and Vehicle Framework 0.5. The version number stayed the same through the dated changes below.

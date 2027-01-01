@@ -22,7 +22,7 @@ internal static class HarnessData
 
     public static void Add(ModDataContext data)
     {
-        VehicleComponents.AddRecords(data, HarnessVehicles.Harnesses);
+        VehicleComponents.AddRecords(data, [.. HarnessVehicles.Harnesses, HarnessVehicles.BedSeats]);
         Recipe(data, HarnessRules.Light.Id, 6, (Leather, 1), (Fabrics, 1));
         Recipe(data, HarnessRules.Medium.Id, 8, (Leather, 2), (IronPlates, 1));
         Recipe(data, HarnessRules.Heavy.Id, 12, (Leather, 4), (IronPlates, 3));

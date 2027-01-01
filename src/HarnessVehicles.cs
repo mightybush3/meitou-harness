@@ -4,14 +4,20 @@ using VehicleFramework.Vehicles;
 namespace MeitouHarness;
 
 /// <summary>A kit item and the vehicle it becomes.</summary>
-public sealed record Kit(string Id, string Name, string Vehicle, int Value, float Weight, int Width, int Height, string Description);
+public sealed record Kit(string Id, string Name, string Vehicle, int Value, float Weight, int Width, int Height, string Description)
+{
+    /// <summary>What the player is told the vehicle is: "draft cart", "draft wagon".</summary>
+    public string VehicleName => Name.Replace(" kit", "").ToLowerInvariant();
+}
 
 /// <summary>The two vehicles, their harness components and their kits. Lengths are in units (10 a metre), y up, z forward.</summary>
 public static class HarnessVehicles
 {
-    public const string CartId = "meitou-harness-cart", WagonId = "meitou-harness-wagon", Slot = "meitou-harness";
+    public const string CartId = "meitou-harness-cart", WagonId = "meitou-harness-wagon", Slot = "meitou-harness",
+        BedSlot = "meitou-harness-bed";
 
-    private const string SlotKind = "meitou-harness";
+    private const string SlotKind = "meitou-harness", BedKind = "meitou-harness-bed";
+    private const float WagonDeck = -5;
     private const string ItemMesh = @".\data\items\meshes\Item_Leather.mesh";
 
     public static readonly Kit CartKit = new("meitou-harness-cart-kit", "Draft cart kit", CartId, 4000, 25, 4, 4,
@@ -39,6 +45,25 @@ public static class HarnessVehicles
             PickerCategory = "Meitou Harness",
         }),
     ];
+
+    /// <summary>
+    /// The wagon's four passenger places, as a part of the wagon rather than seats of its own: a wagon saved with two seats loads
+    /// with two, so the framework puts its riders back, and the part is fitted afterwards (<see cref="HarnessSystem"/>, to a new
+    /// wagon too). Seats of the definition would not match the save, and the framework then drops every rider. Passengers sit on the deck: under the canvas there is no room for a chair.
+    /// </summary>
+    public static readonly ComponentDefinition BedSeats = new("meitou-harness-bed-seats")
+    {
+        Name = "Wagon bed seats",
+        Description = "Room for four passengers on a draft wagon's bed. Part of the wagon.",
+        Kind = BedKind,
+        Mesh = ItemMesh,
+        // +x is the left. The pose reaches further to its right than to its left, hence the uneven x.
+        Seats =
+        [
+            Passenger("Front left", 4.2f, 4.1f), Passenger("Front right", -3, 4.1f),
+            Passenger("Rear left", 4.2f, -4), Passenger("Rear right", -3, -4),
+        ],
+    };
 
     /// <summary>How far a vehicle reaches from its origin on the ground: its body, or the animals at its shafts.</summary>
     public static float Extent(VehicleDefinition d) =>
@@ -73,10 +98,12 @@ public static class HarnessVehicles
 
     public static VehicleDefinition Wagon()
     {
+        VehicleDefinition wagon = Base(WagonId, "Draft wagon");
         var rear = Wheel(new Vector3(10, -8, -10), 5, "meitou_harness_wagon_wheel_rear.mesh") with { Driven = true };
         var front = Wheel(new Vector3(11, -9, 10), 4, "meitou_harness_wagon_wheel_front.mesh") with { Steers = true };
-        return Base(WagonId, "Draft wagon") with
+        return wagon with
         {
+            Slots = [.. wagon.Slots, new SlotDefinition(BedSlot) { Name = "Bed seats", Kind = BedKind, Draws = false }],
             Size = new Vector3(18, 12, 30),
             Mass = 180,
             DesignLoad = 250,
@@ -113,6 +140,16 @@ public static class HarnessVehicles
         [left, left with { Mount = left.Mount with { X = -left.Mount.X }, Mirrored = true }];
 
     private static SeatDefinition Coachman(Vector3 feet) => new(feet) { Name = "Coachman", Driver = true, Secured = false, Animals = false };
+
+    private static SeatDefinition Passenger(string name, float x, float z) => new(new Vector3(x, WagonDeck, z))
+    {
+        Name = name,
+        Clip = "sitting idle",
+        Side = x > 0 ? 1 : -1,
+        Secured = false,
+        // An open seat takes animals unless told otherwise.
+        Animals = false,
+    };
 
     private static SeatDefinition Shaft(Vector3 feet) => new(feet) { Name = "Shafts", Walks = true, Animals = true, Secured = false };
 }

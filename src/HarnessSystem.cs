@@ -1,9 +1,11 @@
 using System.Collections.Frozen;
 using System.Numerics;
 using Meitou.Simulation;
+using Meitou.Simulation.Ai;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Locks;
+using Meitou.Simulation.Movement;
 using Meitou.Simulation.Production;
 using VehicleFramework;
 using VehicleFramework.Vehicles;
@@ -60,6 +62,9 @@ internal sealed class HarnessSystem(KitView shared, Action<string> logError) : I
     /// <summary>What each refused vehicle's player was last told; forgotten once the vehicle may move again.</summary>
     private readonly Dictionary<VehicleId, string> _told = [];
 
+    /// <summary>Our vehicles as last looked over, in this world.</summary>
+    private VehicleId[] _ours = [];
+
     /// <summary>The vehicle numbers found so far, and the highest one looked at (see <see cref="Standing"/>).</summary>
     private readonly List<VehicleId> _found = [];
     private int _looked;
@@ -82,6 +87,7 @@ internal sealed class HarnessSystem(KitView shared, Action<string> logError) : I
     {
         Gate(world);
         LookOver(world);
+        HitchAtWork(world);
         Publish(world);
     });
 
@@ -149,6 +155,31 @@ internal sealed class HarnessSystem(KitView shared, Action<string> logError) : I
             if (rider is null) continue;
             world.PostAbout(rider, $"{view.Definition.Name} can't move: {reason}.");
             _told[id] = reason;
+        }
+    }
+
+    /// <summary>
+    /// An animal that has the shafts as its job walks to the shaft point, where the framework does not seat it (as with a board
+    /// order, <see cref="BoardingOrders"/>): it is hitched when its walk brings it there.
+    /// </summary>
+    private void HitchAtWork(World world)
+    {
+        if (_ours.Length == 0 || world.SystemOf<VehicleSystem>() is not { } vehicles) return;
+
+        CharacterTable table = world.Characters;
+        for (int slot = 0; slot < table.HighWater; slot++)
+        {
+            if (table.Cold(slot) is not { IsPlayer: true, Riding: null, Running: { Source: TaskSource.Job } run } cold
+                || (uint)run.Job >= (uint)cold.Jobs.Count || !SquadRegistry.IsAnimal(cold)) continue;
+
+            // What was started and what the character does now: a walk that has ended leaves its provenance behind.
+            bool walking = run.Task == CharacterTask.GoTo && table.Next[slot].Task == (byte)CharacterTask.GoTo;
+            string? site = cold.Jobs[run.Job].Site;
+            foreach (VehicleId id in _ours)
+                if (vehicles.View(world, id) is { Usable: true } view
+                    && HarnessRules.MayHitchAtWork(walking, site, id.Value, BoardingOrders.Shafts(view.Definition))
+                    && BoardingOrders.Hitch(world, vehicles, view, slot))
+                    break;
         }
     }
 
@@ -389,6 +420,7 @@ internal sealed class HarnessSystem(KitView shared, Action<string> logError) : I
         }
 
         shared.Vehicles = ours.ToFrozenDictionary();
+        _ours = [.. ours.Keys.OrderBy(id => id.Value)];
         _scanned = now;
     }
 

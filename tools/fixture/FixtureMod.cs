@@ -27,7 +27,7 @@ public sealed class FixtureMod : IMod
         var log = new FixtureLog(context.Log, context.LogError);
         framework.AddListener(log);
         framework.AddVehicle(WreckScript.Foreign);
-        // run.sh picks the scenario: the drive script (none named), "persist", "crew", "edge", "wreck", "shops" or "oldload".
+        // run.sh picks the scenario: the drive script (none named), "persist", "crew", "jobs", "hitch", "edge", "wreck", "shops" or "oldload".
         string? scenario = Environment.GetEnvironmentVariable("HARNESS_SCENARIO");
         context.AddSystem("harness-fixture", _ =>
         {
@@ -36,6 +36,8 @@ public sealed class FixtureMod : IMod
             {
                 "persist" => new PersistScript(log),
                 "crew" => new CrewScript(log),
+                "jobs" => new JobsScript(log),
+                "hitch" => new HitchScript(log),
                 "edge" => new EdgeScript(log),
                 "wreck" => new WreckScript(log),
                 "shops" => new ShopScript(log),

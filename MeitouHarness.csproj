@@ -6,7 +6,7 @@
     <VehicleFrameworkDir Condition="'$(VehicleFrameworkDir)' == ''">$(MSBuildThisFileDirectory)upstream-build/VehicleFramework</VehicleFrameworkDir>
   </PropertyGroup>
 
-  <!-- Meitou Harness: animal-drawn carts and wagons for Meitou Vehicle Framework 0.5. Run tools/build-upstream.sh first.
+  <!-- Meitou Harness: animal-drawn carts and wagons for Meitou Vehicle Framework 0.5 or later. Run tools/build-upstream.sh first.
        The built mod folder is out/MeitouHarness/; nothing is installed. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -18,13 +18,15 @@
     <OutDir>$(MSBuildThisFileDirectory)out\MeitouHarness\</OutDir>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- A build of the framework to compile against (tools/build-upstream.sh makes the default one). -->
+    <VehicleFrameworkDll Condition="'$(VehicleFrameworkDll)' == ''">$(VehicleFrameworkDir)/VehicleFramework.dll</VehicleFrameworkDll>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Meitou.References" Version="0.53.0" />
     <!-- AGPL-3.0, built from unmodified upstream source; referenced only, the game loads its own copy. -->
     <Reference Include="VehicleFramework">
-      <HintPath>$(VehicleFrameworkDir)/VehicleFramework.dll</HintPath>
+      <HintPath>$(VehicleFrameworkDll)</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

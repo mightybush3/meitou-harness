@@ -15,12 +15,13 @@
     <OutDir>$(MSBuildThisFileDirectory)out\</OutDir>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <EnableDefaultItems>false</EnableDefaultItems>
+    <VehicleFrameworkDll Condition="'$(VehicleFrameworkDll)' == ''">$(VehicleFrameworkDir)/VehicleFramework.dll</VehicleFrameworkDll>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Meitou.References" Version="0.53.0" />
     <Reference Include="VehicleFramework">
-      <HintPath>$(VehicleFrameworkDir)/VehicleFramework.dll</HintPath>
+      <HintPath>$(VehicleFrameworkDll)</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="MeitouHarness">

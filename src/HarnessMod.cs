@@ -42,6 +42,11 @@ public sealed class HarnessMod : IMod, IModDataPhase
             context.Log($"drive gate off: {e.GetType().Name}: {e.Message}");
         }
 
+        // VF 0.5 has neither a seat for each nor a crew call; a later one that has the first should still have the second.
+        Type? crewCall = typeof(VehicleSystem).Assembly.GetType("VehicleFramework.Vehicles.BoardCrewsOrder");
+        if ((crewCall is not null || typeof(SeatJobOrder).GetField("Each") is not null) && crewCall?.GetProperty("Vehicles") is null)
+            context.Log("crew call hitching off: the framework's crew call was not found");
+
         var shared = new KitView();
         framework.AddListener(shared);
         framework.AddListener(new WreckListener());

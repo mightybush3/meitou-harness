@@ -76,12 +76,13 @@ internal sealed class EdgeScript(FixtureLog log) : ITickSystem
                 Script.Place(world, _first, Wagons.Position(world, _coach) + new Vector3(200, 0, 0));
                 break;
             case 40: CrewScript.Assemble(world, _first, HarnessVehicles.WagonKit); break;
-            case 50: CrewScript.Fit(world, Wagon(), _first); break;
             case 60:
                 Check($"a new wagon has its combat AI off ({View(Wagon()).CombatStance}), a cart keeps it",
                     View(Wagon()).CombatStance == CombatStance.Off && View(Cart()).CombatStance == CombatStance.Auto);
                 Script.Place(world, _first, Wagons.Position(world, _coach));
                 break;
+            // Not before the new wagon has stopped settling on its wheels: the framework changes no part of a moving vehicle.
+            case 66: CrewScript.Fit(world, Wagon(), _coach); break;
 
             // One order for all, the one in a bed named first. The pause holds the Garru on its way for ten ticks.
             case 70:

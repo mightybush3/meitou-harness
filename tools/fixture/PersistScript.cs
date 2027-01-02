@@ -199,7 +199,10 @@ internal sealed class PersistScript(FixtureLog log) : ITickSystem
     {
         MethodInfo hurt = typeof(VehicleSystem).GetMethod("Hurt", Any)!;
         object other = Enum.Parse(hurt.GetParameters()[3].ParameterType, "Other");
-        hurt.Invoke(vehicles, [world, Find(vehicles, vehicle), damage, other, null, 0]);
+        object?[] arguments = [world, Find(vehicles, vehicle), damage, other, null, 0];
+        // VF 0.6.0 has one more parameter, where the blow struck: none here.
+        Array.Resize(ref arguments, hurt.GetParameters().Length);
+        hurt.Invoke(vehicles, arguments);
     }
 
     private static float Damage(VehicleSystem vehicles, VehicleId vehicle)

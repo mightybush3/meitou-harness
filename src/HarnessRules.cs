@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 
 namespace MeitouHarness;
@@ -47,6 +48,17 @@ public static class HarnessRules
     /// Whether an animal whose walk ended at <paramref name="at"/> reached the shaft point: a walk can end about 10 units short.
     /// </summary>
     public static bool AtShafts(Vector2 at, Vector2 shafts) => Vector2.Distance(at, shafts) <= 12;
+
+    /// <summary>The job site by which the framework names a seat held as a job; its saves keep it.</summary>
+    public static string SeatJobSite(int vehicle, int seat) =>
+        string.Create(CultureInfo.InvariantCulture, $"vehicle-seat:{vehicle}:{seat}");
+
+    /// <summary>
+    /// Whether an animal at work may be hitched to this seat when it reaches it: only while it walks on that very seat's job. A
+    /// guard or a follower walks too, and may pass any cart.
+    /// </summary>
+    public static bool MayHitchAtWork(bool walking, string? jobSite, int vehicle, int seat) =>
+        walking && jobSite == SeatJobSite(vehicle, seat);
 
     /// <summary>
     /// The <c>profitability</c> that prices a crafted item at <paramref name="value"/>: its price is its ingredients' value times one

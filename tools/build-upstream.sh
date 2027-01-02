@@ -1,11 +1,11 @@
 #!/bin/sh
-# Builds Meitou Vehicle Framework and Mad Beep against Meitou.References 0.50.0 into upstream-build/<id>/ (ready for --mod).
+# Builds Meitou Vehicle Framework and Mad Beep against Meitou.References 0.60.0 into upstream-build/<id>/ (ready for --mod).
 # Sources are exported from the clones in upstream/ at the pinned commits; the clones are not modified. Nothing is installed.
 #
-#   tools/build-upstream.sh            pins below: VF v0.5.1, what Steam installs (meitou.json accepts 0.5.0 and later 0.5), and Mad Beep v0.4.3
-#   VF_COMMIT=v0.5.0 tools/build-upstream.sh   to re-check another commit (the version label is read from that commit's mod/meitou.json)
+#   tools/build-upstream.sh            pins below: VF v0.6.0, what Steam installs (meitou.json accepts 0.5.0 and later), and Mad Beep v0.4.3
+#   VF_COMMIT=v0.5.4 tools/build-upstream.sh   to re-check another commit (the version label is read from that commit's mod/meitou.json)
 #   VF_CLONE=<path> MB_CLONE=<path> tools/build-upstream.sh   clones kept elsewhere (a new git worktree has no upstream/ folder)
-#   v0.5.1 was VF 2cc8347 and v0.4.3 Mad Beep 5999313 when pinned (2026-12-26): tags can move, so check `git rev-parse v0.5.1^{commit}`.
+#   v0.6.0 was VF ebde80b (2027-01-01) and v0.4.3 Mad Beep 5999313 (2026-12-26) when pinned: tags can move, so check `git rev-parse v0.6.0^{commit}`.
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -14,9 +14,9 @@ command -v cygpath >/dev/null && ROOT=$(cygpath -m "$ROOT")
 
 VF_CLONE=${VF_CLONE:-$ROOT/upstream/VehicleFramework}
 MB_CLONE=${MB_CLONE:-$ROOT/upstream/MadBeep}
-VF_COMMIT=${VF_COMMIT:-v0.5.1}
+VF_COMMIT=${VF_COMMIT:-v0.6.0}
 MB_COMMIT=${MB_COMMIT:-v0.4.3}
-REF=${MEITOU_GAME_DIR:-${USERPROFILE:-$HOME}/.nuget/packages/meitou.references/0.50.0/assemblies/net11.0/ref}
+REF=${MEITOU_GAME_DIR:-${USERPROFILE:-$HOME}/.nuget/packages/meitou.references/0.60.0/assemblies/net11.0/ref}
 OUT="$ROOT/upstream-build"
 
 # pinned <clone> <commit> <its variables>: stops here when the clone does not have the commit. Asked of both clones before anything

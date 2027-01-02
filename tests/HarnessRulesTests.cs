@@ -136,4 +136,13 @@ public class HarnessRulesTests
     public void OnlyAWholeEmptyStandingCartIsPackedUp(
         bool wrecked, float speed, bool hitched, bool manned, int items, bool held, bool damaged, string? refusal) =>
         Assert.Equal(refusal, HarnessRules.PackRefusal(wrecked, speed, hitched, manned, items, held, damaged));
+
+    [Theory]
+    [InlineData(true, "vehicle-seat:3:1", true)]
+    [InlineData(false, "vehicle-seat:3:1", false)] // it stands
+    [InlineData(true, "vehicle-seat:4:1", false)] // another cart's shafts
+    [InlineData(true, "vehicle-seat:3:0", false)] // the coachman's seat
+    [InlineData(true, null, false)] // a guard or a follower: its job names a character, not a site
+    public void AnAnimalAtWorkIsHitchedOnlyOnItsWayToThoseShafts(bool walking, string? jobSite, bool hitched) =>
+        Assert.Equal(hitched, HarnessRules.MayHitchAtWork(walking, jobSite, vehicle: 3, seat: 1));
 }

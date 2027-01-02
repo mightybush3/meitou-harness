@@ -3,9 +3,10 @@
 **Requires the Meitou client. This is not a vanilla Kenshi mod.**
 
 An add-on for [Meitou Vehicle Framework](https://github.com/deseven/MeitouVehicleFramework) (VF): carts and wagons that animals
-draw. It needs Meitou 0.53.0 or later and VF 0.5.0 or a later 0.5. Version 0.3.1 was checked by automated tests without the game window,
-with VF 0.5.4, on Meitou 0.57.0 and 0.62.0: driving, passengers, packing up, saving, wrecks and what the animal shops sell. Version 0.2.0
-was checked on Meitou 0.53.0 with VF 0.5.2. **Not yet tried in game.**
+draw. It needs Meitou 0.53.0 or later and VF 0.5.0 or later. VF 0.6.0, the one Steam installs now, needs Meitou 0.60.0 or later
+itself. Version 0.3.2 was checked by automated tests without the game window, with VF 0.6.0 on Meitou 0.60.0, 0.62.0,
+0.63.0 and 0.64.0, and with VF 0.5.4 on Meitou 0.57.0: driving, passengers, packing up, saving, wrecks and what the
+animal shops sell. Seat jobs were checked with VF 0.6.0 only. **Not yet tried in game.**
 
 ## About this project: AI made
 
@@ -24,8 +25,9 @@ If you can do what the AI and I are doing, but 10x better, please do. I'd love t
 
 ## Install
 
-**Before you begin:** you need Kenshi and [Meitou](https://github.com/VlcekM/MeitouClient) 0.53.0 or later. Make a copy of your
-save.
+**Before you begin:** you need Kenshi and [Meitou](https://github.com/VlcekM/MeitouClient) 0.60.0 or later, which Steam's Vehicle
+Framework needs. If you already have a Vehicle Framework 0.5 in the `mods` folder of Kenshi, Meitou 0.53.0 or later is enough. Make a
+copy of your save.
 
 1. Subscribe to [Vehicle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3851326722) in the Steam Workshop and
    wait until Steam has downloaded it.
@@ -50,12 +52,12 @@ On a server, the server and every player need this same download.
 
 **If the game says that it did not load this mod, do not save.** A save that is loaded without the mod has no carts, wagons, kits or
 harnesses, and no cargo that was on them; nothing is put on the ground. The save file itself is fine until you save over it. Find the
-cause in the launcher's row for MeitouHarness, for example a missing Vehicle Framework or one that is not a 0.5 version. Then load
-the save again.
+cause in the launcher's row for MeitouHarness, for example a missing Vehicle Framework, one older than 0.5.0, or one that needs a
+newer Meitou than yours. Then load the save again.
 
-**If Vehicle Framework has the wrong version:** look for a folder `VehicleFramework` in the `mods` folder of Kenshi and remove it. A
-copy there replaces the one from the Workshop. Do not go back to an older Vehicle Framework: saves made with the newer one may not
-load.
+**If Vehicle Framework has the wrong version:** look for a folder `VehicleFramework` in the `mods` folder of Kenshi. A copy there
+replaces the one from the Workshop: remove it if you are on Meitou 0.60.0 or later. Do not go back to an older Vehicle Framework: saves
+made with the newer one may not load.
 
 ### Update
 
@@ -77,27 +79,83 @@ the folder from the ZIP. You still need Vehicle Framework from the Workshop.
 
 ## What it adds
 
-| Thing | How you get it |
+| Thing | What it is |
 |---|---|
-| **Draft cart** (one animal, coachman, 20x20 storage) | "Draft cart kit": animal shops, or craft it |
-| **Draft wagon** (one animal, coachman, four passengers, two 24x24 storages) | "Draft wagon kit": adventure shops, or craft it |
-| **Draft harness**, light / medium / heavy | Animal shops, or craft it |
+| **Draft cart** | For one animal, a coachman and 20x20 storage. Comes as a **Draft cart kit** |
+| **Draft wagon** | For one animal, a coachman, four passengers and two 24x24 storages. Comes as a **Draft wagon kit** |
+| **Draft harness**, light / medium / heavy | A cart or wagon moves only with one fitted |
 
-- An animal shop draws its goods anew at each restock, so not every shop has every item. The heavy harness and the cart kit turn up half as
-  often as the light and the medium harness.
-- The mod also puts the cart kit, medium and heavy harness on the vanilla **bull stuff** list, but in the load order measured no town
-  that stands at the start of a game has a trader using it.
-- Base prices: harnesses 600 / 1500 / 3500, cart kit 4000, wagon kit 12000. These design values are the final shop base price,
-  whatever the game's CONSTANTS price multipliers (town and trader factors still apply); where the ingredients are worth more, their
-  worth is the price.
-- Crafting is at the vanilla **Leather Armour Crafting Bench**, after the research **Draft harnesses** (level 2; light and medium
-  harness, cart kit) and **Draft wagons** (level 3; heavy harness, wagon kit).
+## Where to find them in the game
+
+Traders sell all five items, and you can make them yourself.
+
+### Buy them
+
+| Trader | Towns |
+|---|---|
+| **General shops** that sell crops | Bark, Black Scratch, Brink, Farming Village, Heft, Heng, Stoat |
+| **Animal trader** of the nomads | Settled Nomad Village |
+| **Farm leaders** of the Holy Nation | The farms named Holy Farm |
+| **Adventure shops** (books, maps, first aid kits) | Admag, Black Scratch, Farming Village, Flats Lagoon, Heft, Sho-Battai, Spring, Squin, World's End |
+
+A shop draws its goods anew at each restock, so it does not always have every item. This is how often an item is there after a restock:
+
+| Item | General shop | Animal trader | Farm leader | Adventure shop |
+|---|---|---|---|---|
+| Light draft harness | 85% | 95% | never | never |
+| Medium draft harness | 85% | 95% | 60% | never |
+| Heavy draft harness | 60% | 70% | 35% | never |
+| Draft cart kit | 60% | 70% | 35% | never |
+| Draft wagon kit | never | never | never | 50% |
+
+The Cannibal Hunters at The Bastion sell the wagon kit too, but have it after only about 1 restock in 16.
+
+- **Base prices:** 600, 1500 and 3500 for the light, medium and heavy harness, 4000 for the cart kit and 12000 for the wagon kit. The town
+  and the trader can change that. Mods that change the game's price multipliers do not; where a mod makes the ingredients worth more than
+  the base price, their worth is the price.
+- **Restocks:** general shops and farm leaders restock every 12 hours of game time, adventure shops and the animal trader every 24, The
+  Bastion every 48. A shop waits with its restock while one of your characters is inside.
+- **In a save you already play,** a shop that is already stocked gets these goods at its next restock.
+- **Your towns can differ.** The table lists the base game's towns at the start of a new game. Mods that change towns or shops can change
+  it: with a list of about 800 mods, no farm leader sold these goods. A town whose owner has changed can have other shops too. Mods
+  that add goods to the same shops make each item rarer.
+
+The percentages are rounded. They were counted over 300 restocks of each shop by the game's own code, without the game window, on Meitou
+0.57.0 and 0.63.0, with this mod, Vehicle Framework and the base game's data.
+
+### Make them
+
+You need a **Leather Armour Crafting Bench** and one of two researches:
+
+- **Draft harnesses** needs the research Leather Armour Crafting, research level 2 and 3 Books.
+- **Draft wagons** needs Draft harnesses, research level 3, 4 Books and 1 Ancient Science Book.
+
+| Item | Ingredients | Research |
+|---|---|---|
+| Light draft harness | 1 Leather, 1 Fabrics | Draft harnesses |
+| Medium draft harness | 2 Leather, 1 Iron Plates | Draft harnesses |
+| Heavy draft harness | 4 Leather, 3 Iron Plates | Draft wagons |
+| Draft cart kit | 4 Iron Plates, 6 Building Material | Draft harnesses |
+| Draft wagon kit | 12 Iron Plates, 16 Building Material | Draft wagons |
+
+## How to use them
+
 - A character carrying a kit has **Assemble draft cart / wagon** on their menu. The kit is used up only if the vehicle appears.
 - A new vehicle has **no harness**. Fit one in the vehicle window; then hitch an animal to the shafts (the game's ordinary boarding
   order; from further off it walks to the shaft point and is hitched when it gets there) and seat a person as coachman.
 - **Four passengers** fit on the wagon's bed, besides the coachman. They sit on the deck: two in front under the canvas, two behind them.
   Board them with the game's ordinary boarding order, one or several at once, or pick a seat in the vehicle's Board menu. You can also
   put a body in a free seat.
+- With VF 0.6.0, **Board** with Shift held gives the selected characters seats as permanent jobs. The animal gets the shafts (the one
+  that is pulling, if you select several) and each person another seat, as far as the seats go. A person takes the seat they have as
+  a job, else the one they sit in, else the next empty one. A seat that is somebody else's job stays theirs, also while they are away.
+  Only the shafts go to the animal you select, even if they are another animal's job: that animal then loses the job.
+- An animal is also hitched when the shafts are its job and it walks there for it, or when you call the crew back and it comes on that
+  call. Only the cart or wagon named in its job counts. An animal that guards, follows or passes by is not hitched.
+- **Let go** works whatever job an animal has. One with these shafts as its job walks back after a few seconds, because Vehicle
+  Framework sends everyone back to a seat they hold as a job. To keep it out, remove the **Vehicle seat** job from its job list.
+- An animal with a **Bodyguard** or **Staying close** job steps out of the shafts again by itself soon after you hitch it to a standing
+  cart or wagon, and whenever a driven one stops. Remove both of those jobs from its job list first.
 - When several board a wagon together, the animal gets the shafts and each person a seat. A person who still ends up in the wagon's
   shafts moves to a free place on the bed.
 - Passengers stay aboard when the coachman or the animal falls (the wagon stops), and when they are knocked out themselves. One who dies
@@ -175,7 +233,7 @@ Copy `Local.props.example` to `Local.props` (gitignored) and set `MeitouGameDir`
 ```sh
 git clone https://github.com/deseven/MeitouVehicleFramework upstream/VehicleFramework
 git clone https://github.com/deseven/MeitouMadBeep upstream/MadBeep
-tools/build-upstream.sh                              # VF v0.5.1 and Mad Beep v0.4.3 into upstream-build/
+tools/build-upstream.sh                              # VF v0.6.0 and Mad Beep v0.4.3 into upstream-build/
 dotnet build MeitouHarness.csproj -c Release         # out/MeitouHarness/
 dotnet test tests/MeitouHarness.Tests.csproj -c Release
 tools/fixture/run.sh <empty work folder>             # headless; needs Meitou-Mounts built and its testdata (see the script for OLDSAVE)
@@ -183,15 +241,18 @@ tools/fixture/run.sh <empty work folder>             # headless; needs Meitou-Mo
 
 The build installs nothing. `upstream-build/` is only what this mod compiles and is tested against.
 
-`tools/build-upstream.sh` builds VF v0.5.1. Steam installs a newer 0.5 by now (0.5.4 on 2027-01-01), which this mod takes as well. The
-mod's compiled code is the same against 0.5.0 and 0.5.1. The script checks that both clones hold the pinned commits before it deletes
-anything. `VF_CLONE` and `MB_CLONE` name clones kept elsewhere, `VF_COMMIT` and `MB_COMMIT` other commits.
+`tools/build-upstream.sh` builds VF v0.6.0, against Meitou 0.60.0. One build of this mod serves VF 0.5 and 0.6.0: a DLL compiled
+against either finds everything it calls in the other. The script checks that both clones hold the pinned commits before it deletes
+anything. `VF_CLONE` and `MB_CLONE` name clones kept elsewhere, `VF_COMMIT` and `MB_COMMIT` other commits, and `MEITOU_GAME_DIR` other
+Meitou assemblies.
 
-`tools/fixture/run.sh` makes seven runs for each save: plain `mod-check`, a driving script, a save with a wagon under way that every later
-run loads (then destroys), passengers and packing up, edge cases (hitching from every side, people who cannot board, an item on the
+`tools/fixture/run.sh` makes nine runs for each save: plain `mod-check`, a driving script, a save with a wagon under way that every later
+run loads (then destroys), passengers and packing up, seat jobs and crew calls, which animals get hitched as they pass, edge cases (hitching from every side, people who cannot board, an item on the
 mouse, a fight), carts and wagons wrecked standing and under way, and 200 restocks of every animal shop. `MEITOU_GAME_DIR` names the
 Meitou version folder, `VF` another Vehicle Framework folder and `MOUNTS` the Meitou Mounts checkout. With `OLDSAVE` and `EXPECT` it also
-loads a save made by version 0.2.0 (see the script).
+loads a save made by version 0.2.0 (see the script). The fixture
+compiles against VF 0.6.0 only; to run it with VF 0.5, name that folder as `VF` and the 0.6.0 folder as `VF_BUILD`. The seat job run
+then fails, as VF 0.5 has no crew call; the hitching run leaves its crew call checks out there.
 
 `meitou-tools mod-check` does **not** run a mod's data phase, so under it none of the items or researches exist. `tools/runner` is the
 same check with the data phase run first (it calls the tool's own private steps by reflection, so an engine update may break it).
@@ -200,6 +261,10 @@ same check with the data phase run first (it calls the tool's own private steps 
 
 What changed in each version of the mod is in [CHANGELOG.md](CHANGELOG.md). These are the details behind it.
 
+- **VF 0.6.0:** the patched methods and the properties read have the same signatures as in 0.5. Two things changed for the
+  mod's own rules: **Board** with Shift held gives every selected character a seat as a job, and a crew can be called back to its seats.
+  Version 0.3.2 deals those jobs itself and hitches an animal that either brings to its own shafts. It reads which shafts those are
+  from the animal's job list, where the framework names a seat `vehicle-seat:<vehicle>:<seat>`. Speeds were not measured again.
 - **VF 0.5:** the mod's code did not change. `VehicleEngines.Step` has a third parameter (`bool night`), which the drive gate's patch
   does not bind; `VehicleRiders.CanSit`, `Vehicle.Definition` and `Vehicle.Riders` are unchanged. Speeds, power, masses, prices,
   research and shops stayed the same. VF stops a vehicle's "engine" when its driver gets out, and a start takes 1 s from the moment a
@@ -218,7 +283,7 @@ What changed in each version of the mod is in [CHANGELOG.md](CHANGELOG.md). Thes
 
 Spawn test items with the dev console's `give "<name>"` or the debug menu's item picker (category "Meitou Harness").
 
-- [ ] The cart kit and all three harnesses appear in animal shops, the wagon kit in adventure shops.
+- [ ] The kits and harnesses appear in the [shops listed above](#where-to-find-them-in-the-game).
 - [ ] Both researches appear; after them the bench offers the items.
 - [ ] Assemble a cart and a wagon next to each other: neither tips or jumps.
 - [ ] The meshes are drawn, textured, with wheels on the ground and turning. Look at the cart's shafts against its bed.
@@ -229,8 +294,12 @@ Spawn test items with the dev console's `give "<name>"` or the debug menu's item
       limitation, not a fault.
 - [ ] Knock the animal out under way: the vehicle stops.
 - [ ] Save and load with a hitched animal and a loaded storage: all is still there, and the vehicle stands until ordered again.
+- [ ] With VF 0.6.0, Shift and **Board** on a wagon with people and the animal selected: the animal ends up in the shafts, nobody swaps
+      back and forth. Get everyone out, then call the crew back.
 - [ ] Right-click the cart with a Kenshi Ride rider, then with a Meitou Mounts passenger selected: neither boards, both keep their seat.
 - [ ] Destroy a vehicle with people in it and others close by: no one is hurt or falls over. Look at the explosion it shows.
+- [ ] With a bodyguard job on the coachman, hitch the animal, then **Let go**: it stays out, also when he gets out and walks past the
+      shafts, and **Pack up** works.
 - [ ] Send an animal to the shafts from in front and from the side, among walls or rocks: it ends up hitched.
 - [ ] Board a wagon with five people and the animal selected: four sit on the bed. Look at them from the front, the back and
       above: nobody floats, sinks or pokes through the canvas, also a Shek, a Hive person and a skeleton.

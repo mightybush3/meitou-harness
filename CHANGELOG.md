@@ -6,6 +6,23 @@ What changes for players, newest first. The form follows [Keep a Changelog 1.1.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2027-01-02
+
+Needs Meitou 0.53.0 or later and Vehicle Framework 0.5.0 or later. Steam's Vehicle Framework (0.6.0) needs Meitou 0.60.0 or later.
+
+Checked by automated tests without the game window: with Vehicle Framework 0.6.0 on Meitou 0.60.0, 0.62.0, 0.63.0 and 0.64.0, and with 0.5.4
+on Meitou 0.57.0.
+
+### Fixed
+
+- The mod works with Vehicle Framework 0.6.0. Before, the game did not load it: 0.3.1 accepted only 0.5.
+- With Vehicle Framework 0.6.0, **Board** with Shift held gives the selected characters seats as permanent jobs. On a cart or wagon the
+  animal now gets the shafts and no person does. Before this fix, a person could get the shafts, which left the animal without a place.
+  A seat that is somebody's job stays theirs, also while they are away. Only the shafts go to the animal you select, even if they are
+  another animal's job.
+- An animal that has the shafts as its job, or comes on a call to the crew, is hitched when it gets there. Before, it could walk there
+  and stay unhitched. Animals that guard, follow or pass by are not hitched.
+
 ## [0.3.1] - 2027-01-01
 
 Needs Meitou 0.53.0 or later and Vehicle Framework 0.5.

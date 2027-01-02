@@ -34,6 +34,16 @@ public class DefinitionTests
         Assert.All(d.Seats.Except(shafts), s => Assert.False(s.Animals));
     }
 
+    // It still burns down and blows up (the framework does that only to one with a blast), but harms and fells nobody who stands by.
+    [Theory]
+    [MemberData(nameof(Vehicles))]
+    public void AWreckHurtsNobodyAndKnocksNobodyOut(string id)
+    {
+        BlastDefinition blast = Assert.IsType<BlastDefinition>(Vehicle(id).Explosion);
+        Assert.Equal((0f, 0f, 0f), (blast.Blunt, blast.Cut, blast.Damage));
+        Assert.True(blast.Share(0.1f) < blast.KnockOutShare);
+    }
+
     [Fact]
     public void EveryHarnessFitsTheSlot()
     {

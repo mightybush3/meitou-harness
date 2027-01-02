@@ -229,7 +229,7 @@ internal sealed class Script(FixtureLog log) : ITickSystem
         Check("each has ingredients", ours.All(id => data.Db.Find(id)!.GetReferences("ingredients").Count == 2));
         Check("each is unlocked by a research", ours.All(id =>
             Lists(data, "meitou-harness-research-harness", "enable item", id) || Lists(data, "meitou-harness-research-wagon", "enable item", id)));
-        Check("shops sell them", Lists(data, "63751-rebirth.mod", "items", HarnessVehicles.CartKit.Id)
+        Check("shops sell them", new[] { HarnessVehicles.CartKit.Id, HarnessRules.Heavy.Id }.All(id => Lists(data, "63751-rebirth.mod", "items", id))
             && Lists(data, "64869-rebirth.mod", "items", HarnessRules.Medium.Id) && Lists(data, "50386-rebirth.mod", "items", HarnessVehicles.WagonKit.Id));
         Prices(data.Db);
         ShopFit.Run(data, log);

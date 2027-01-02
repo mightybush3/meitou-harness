@@ -3,6 +3,7 @@ using MeitouHarness;
 using Meitou.Simulation;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Items;
+using Meitou.Simulation.Locks;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
@@ -20,7 +21,7 @@ internal sealed class CrewScript(FixtureLog log) : ITickSystem
     private CharacterId _coach, _garru;
     private readonly CharacterId[] _p = new CharacterId[5];
     private Vector3 _from;
-    private int _kits, _harnesses, _seat2, _seat3;
+    private int _kits, _harnesses, _seat2, _seat3, _down;
     private float[] _flesh = [];
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
@@ -117,18 +118,23 @@ internal sealed class CrewScript(FixtureLog log) : ITickSystem
             case 1070:
                 Check("the coachman down stays on the bench, the animal down leaves the shafts, the passengers stay",
                     View().Riders[0] == _coach && View().Riders[1].IsNone && Bed(0, 2, 3) && View().Goal is null);
-                // The framework's blast knocks out whoever stands near, whatever damage it does: the packer waits further off.
-                Beside(world, vehicles, Wagon(), _p[4], 150, 0);
+                Beside(world, vehicles, Wagon(), _p[4], 16, 0);
                 _flesh = [.. new[] { _coach, _p[0], _p[2], _p[3] }.Select(p => PersistScript.Flesh(world, p))];
                 world.Commands.Enqueue(new DamageVehicle(Wagon(), 100000) { Tick = world.Tick });
                 break;
+            case > 1070 and < 1200:
+                if (new[] { _p[2], _p[3], _p[4] }.Any(p => Script.Cold(world, p).Medical is { Incapacitated: true })) _down++;
+                break;
             case 1200:
+                Check($"the wreck knocks out neither the passengers who were awake nor somebody beside it ({_down} ticks)", _down == 0);
+                float lies = Script.Distance(Wagons.Position(world, _p[0]), View().Position);
+                Check($"one who was down already lies beside the wreck ({lies:F0})", lies is > 9 and < 30 &&
+                    Script.Cold(world, _p[0]) is { Medical.Incapacitated: true, ModHold: null, InSomething: HeldState.None, CarriedBy.IsNone: true });
                 Check("a destroyed wagon has nobody in it", View().Destroyed && View().Riders.All(r => r.IsNone)
                     && new[] { _coach, _p[0], _p[2], _p[3] }.All(p => !Riding(p)));
                 float[] flesh = [.. new[] { _coach, _p[0], _p[2], _p[3] }.Select(p => PersistScript.Flesh(world, p))];
-                // The blast takes nothing; landing scratches them (1.9 of 600 to 900 in all, measured), and that heals.
-                Check($"the wreck gives coachman and passengers no more than a scratch ({string.Join(' ', _flesh.Zip(flesh, (b, a) => $"{b:F0}->{a:F0}"))})",
-                    flesh.Zip(_flesh).All(f => f.First >= f.Second - 5));
+                Check($"the wreck wounds neither coachman nor passengers ({string.Join(' ', _flesh.Zip(flesh, (b, a) => $"{b:F0}->{a:F0}"))})",
+                    flesh.Zip(_flesh).All(f => f.First >= f.Second - 0.5f));
                 Beside(world, vehicles, Wagon(), _p[4], 16, 0);
                 world.TakeMessages();
                 world.Commands.Enqueue(new PackUpCommand([_p[4]], Wagon()) { Tick = world.Tick });
@@ -139,7 +145,6 @@ internal sealed class CrewScript(FixtureLog log) : ITickSystem
                 break;
 
             case 1810:
-                Check("those the wreck knocked out are up again", new[] { _p[2], _p[3] }.All(p => Script.Cold(world, p).Medical is not { Incapacitated: true }));
                 Assemble(world, _p[4], HarnessVehicles.CartKit);
                 break;
             case 1820: Fit(world, log.Spawned[1], _p[4]); break;

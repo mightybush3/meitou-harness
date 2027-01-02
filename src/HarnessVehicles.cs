@@ -127,8 +127,9 @@ public static class HarnessVehicles
         MaxSteer = 0.5f,
         Braking = 30,
         Horn = null,
-        // An "engine" vehicle explodes when destroyed unless told otherwise; a wooden cart hurts nobody.
-        Blast = new BlastDefinition { Impulse = 0, Blunt = 0, Cut = 0, Damage = 0, Fling = 0, Parts = 0 },
+        // An "engine" vehicle explodes when destroyed unless told otherwise; a wooden cart hurts nobody and knocks nobody over. The blast
+        // knocks out whoever stands by and gets at least KnockOutShare of it: 1 is only at its very middle. For riders see WreckListener.
+        Blast = new BlastDefinition { Impulse = 0, Blunt = 0, Cut = 0, Damage = 0, Fling = 0, Parts = 0, KnockOutShare = 1 },
         Slots = [new SlotDefinition(Slot) { Name = "Harness", Kind = SlotKind, Width = 3, Height = 3, Required = true, Draws = false }],
     };
 

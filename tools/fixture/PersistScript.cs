@@ -36,7 +36,7 @@ internal sealed class PersistScript(FixtureLog log) : ITickSystem
     private (float Coach, float Garru) _flesh;
     private int _ground;
     private CharacterId _bystander;
-    private float _upAfter;
+    private int _down;
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
     {
@@ -155,7 +155,7 @@ internal sealed class PersistScript(FixtureLog log) : ITickSystem
                 _ground = world.GroundItems.Count;
                 break;
 
-            // Somebody standing by, well clear of the body and within the reach of a default explosion.
+            // Somebody standing by, well clear of the body and within the reach of the framework's blast.
             case 290:
                 _bystander = Script.Spawn(world, Script.LandBat);
                 Vector3 near = Script.View(world, vehicles, wagon).Position + new Vector3(45, 0, 0);
@@ -170,15 +170,9 @@ internal sealed class PersistScript(FixtureLog log) : ITickSystem
                 world.TakeMessages();
                 Hurt(world, vehicles, wagon, broken.Definition.Health);
                 break;
-            case 302:
-                log.Info($"wreck: 45 units away, a bystander is knocked out = {Down(world, _bystander)}, "
-                    + $"{Flesh(world, _bystander):F0} flesh; coachman knocked out = {Down(world, coach)}, Garru = {Down(world, garru)}");
-                break;
-            case > 302 and < 850 when _upAfter == 0 && !Down(world, coach) && !Down(world, garru) && !Down(world, _bystander):
-                _upAfter = (step - 300) * world.TickSeconds;
-                break;
+            case > 300 and < 850 when Down(world, coach) || Down(world, garru) || Down(world, _bystander): _down++; break;
             case 850:
-                Check($"wreck: everybody is back up (after {_upAfter:F0} s of game time)", _upAfter > 0);
+                Check($"wreck: coachman, Garru and somebody 45 units away never go down ({_down * world.TickSeconds:F1} s of game time)", _down == 0);
                 VehicleSnapshot wreck = Script.View(world, vehicles, wagon);
                 Check("wreck: destroyed, nobody in a seat", wreck.Destroyed && wreck.Riders.All(r => r.IsNone));
                 foreach ((string name, CharacterId who, float before) in new[] { ("coachman", coach, _flesh.Coach), ("Garru", garru, _flesh.Garru) })

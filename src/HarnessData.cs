@@ -45,7 +45,8 @@ internal static class HarnessData
 
         // Value0 is the shop's chance for the item.
         Append(data, AnimalStuff, "items",
-            [new(HarnessRules.Light.Id, 100, 0, 0), new(HarnessRules.Medium.Id, 100, 0, 0), new(HarnessVehicles.CartKit.Id, 50, 0, 0)]);
+            [new(HarnessRules.Light.Id, 100, 0, 0), new(HarnessRules.Medium.Id, 100, 0, 0), new(HarnessRules.Heavy.Id, 50, 0, 0),
+                new(HarnessVehicles.CartKit.Id, 50, 0, 0)]);
         Append(data, BullStuff, "items",
             [new(HarnessRules.Medium.Id, 100, 0, 0), new(HarnessRules.Heavy.Id, 50, 0, 0), new(HarnessVehicles.CartKit.Id, 50, 0, 0)]);
         Append(data, AdventureShop, "items", [new(HarnessVehicles.WagonKit.Id, 20, 0, 0)]);

@@ -3,9 +3,9 @@
 **Requires the Meitou client. This is not a vanilla Kenshi mod.**
 
 An add-on for [Meitou Vehicle Framework](https://github.com/deseven/MeitouVehicleFramework) (VF): carts and wagons that animals
-draw. It needs Meitou 0.53.0 or later and VF 0.5.0 or a later 0.5. Version 0.3.0 was checked by automated tests without the game window,
-with VF 0.5.4: driving, passengers, packing up, saving and wrecks on Meitou 0.57.0, and passengers, packing up and wrecks also on Meitou
-0.62.0. Version 0.2.0 was checked on Meitou 0.53.0 with VF 0.5.2. **Not yet tried in game.**
+draw. It needs Meitou 0.53.0 or later and VF 0.5.0 or a later 0.5. Version 0.3.1 was checked by automated tests without the game window,
+with VF 0.5.4, on Meitou 0.57.0 and 0.62.0: driving, passengers, packing up, saving, wrecks and what the animal shops sell. Version 0.2.0
+was checked on Meitou 0.53.0 with VF 0.5.2. **Not yet tried in game.**
 
 ## About this project: AI made
 
@@ -39,8 +39,8 @@ save.
 6. Start the Meitou launcher and open **Mods**. Make sure that **VehicleFramework** and **MeitouHarness** are ticked, and that
    VehicleFramework is higher in the list. The button **Arrange** sorts them for you.
 7. Check that the row of MeitouHarness does not say "Will not load".
-8. Press **Play**, then load your save in the game. Do not press **Continue** this first time: it can use the mod list stored in
-   your save, and the new mod is not on it yet.
+8. Press **Main menu**, or **Play** if there is no such button. Then load your save in the game. Do not press **Continue** this
+   first time: an older launcher then starts the game without the new mod.
 
 To see that everything runs, open `log.txt` in the Meitou version folder. To find that folder, open **Versions** in the launcher,
 choose your version and press **Open folder**. The log has a line with `meitou-harness initialized`, and no line with
@@ -81,11 +81,12 @@ the folder from the ZIP. You still need Vehicle Framework from the Workshop.
 |---|---|
 | **Draft cart** (one animal, coachman, 20x20 storage) | "Draft cart kit": animal shops, or craft it |
 | **Draft wagon** (one animal, coachman, four passengers, two 24x24 storages) | "Draft wagon kit": adventure shops, or craft it |
-| **Draft harness**, light / medium / heavy | Animal shops (light, medium), or craft it; heavy: see below |
+| **Draft harness**, light / medium / heavy | Animal shops, or craft it |
 
+- An animal shop draws its goods anew at each restock, so not every shop has every item. The heavy harness and the cart kit turn up half as
+  often as the light and the medium harness.
 - The mod also puts the cart kit, medium and heavy harness on the vanilla **bull stuff** list, but in the load order measured no town
-  that stands at the start of a game has a trader using it. In practice the **heavy harness is only crafted**, unless a world change
-  brings such a trader to a town.
+  that stands at the start of a game has a trader using it.
 - Base prices: harnesses 600 / 1500 / 3500, cart kit 4000, wagon kit 12000. These design values are the final shop base price,
   whatever the game's CONSTANTS price multipliers (town and trader factors still apply); where the ingredients are worth more, their
   worth is the price.
@@ -162,10 +163,10 @@ While this mod is loaded, a character held by another mod (a Kenshi Ride rider, 
   keep the move order: a vehicle that was under way stands until it is ordered again.
 - **A broken vehicle** (less than 30% of its health left) goes on losing health by itself, and is destroyed after about five minutes of
   game time unless it is repaired.
-- **A destroyed vehicle** throws everyone in it, and its animal, clear. The blast does not wound them; landing can leave a scratch or two.
-  They, and anyone within about 6 m, are knocked out for a few seconds. Part of the cargo lands on the ground round the wreck; the rest
-  is gone (the heavier a thing, the less likely it survives, and nothing of 20 kg or more does). The harness stays in the wreck and
-  cannot be taken out.
+- **A destroyed vehicle** hurts nobody and knocks nobody out. Everyone in it gets off beside it, and its animal is let go. Somebody who was
+  already knocked out lies beside the wreck. Only the crash itself, if there was a hard one, can hurt people and throw them from their
+  seats, as in every VF vehicle. Part of the cargo lands on the ground round the wreck; the rest is gone (the heavier a thing, the less
+  likely it survives, and nothing of 20 kg or more does). The harness stays in the wreck and cannot be taken out.
 
 ## Build
 
@@ -186,10 +187,11 @@ The build installs nothing. `upstream-build/` is only what this mod compiles and
 mod's compiled code is the same against 0.5.0 and 0.5.1. The script checks that both clones hold the pinned commits before it deletes
 anything. `VF_CLONE` and `MB_CLONE` name clones kept elsewhere, `VF_COMMIT` and `MB_COMMIT` other commits.
 
-`tools/fixture/run.sh` makes five runs for each save: plain `mod-check`, a driving script, a save with a wagon under way that every later
-run loads (then destroys), passengers and packing up, and edge cases (hitching from every side, people who cannot board, an item on the
-mouse, a fight). `MEITOU_GAME_DIR` names the Meitou version folder, `VF` another Vehicle Framework folder and `MOUNTS` the Meitou Mounts
-checkout. With `OLDSAVE` and `EXPECT` it also loads a save made by version 0.2.0 (see the script).
+`tools/fixture/run.sh` makes seven runs for each save: plain `mod-check`, a driving script, a save with a wagon under way that every later
+run loads (then destroys), passengers and packing up, edge cases (hitching from every side, people who cannot board, an item on the
+mouse, a fight), carts and wagons wrecked standing and under way, and 200 restocks of every animal shop. `MEITOU_GAME_DIR` names the
+Meitou version folder, `VF` another Vehicle Framework folder and `MOUNTS` the Meitou Mounts checkout. With `OLDSAVE` and `EXPECT` it also
+loads a save made by version 0.2.0 (see the script).
 
 `meitou-tools mod-check` does **not** run a mod's data phase, so under it none of the items or researches exist. `tools/runner` is the
 same check with the data phase run first (it calls the tool's own private steps by reflection, so an engine update may break it).
@@ -216,7 +218,7 @@ What changed in each version of the mod is in [CHANGELOG.md](CHANGELOG.md). Thes
 
 Spawn test items with the dev console's `give "<name>"` or the debug menu's item picker (category "Meitou Harness").
 
-- [ ] The kits, light and medium harness appear in animal shops, the wagon kit in adventure shops.
+- [ ] The cart kit and all three harnesses appear in animal shops, the wagon kit in adventure shops.
 - [ ] Both researches appear; after them the bench offers the items.
 - [ ] Assemble a cart and a wagon next to each other: neither tips or jumps.
 - [ ] The meshes are drawn, textured, with wheels on the ground and turning. Look at the cart's shafts against its bed.
@@ -228,7 +230,7 @@ Spawn test items with the dev console's `give "<name>"` or the debug menu's item
 - [ ] Knock the animal out under way: the vehicle stops.
 - [ ] Save and load with a hitched animal and a loaded storage: all is still there, and the vehicle stands until ordered again.
 - [ ] Right-click the cart with a Kenshi Ride rider, then with a Meitou Mounts passenger selected: neither boards, both keep their seat.
-- [ ] Destroy a vehicle: no one has more than a scratch; those close by are knocked out for a few seconds. Look at the explosion it shows.
+- [ ] Destroy a vehicle with people in it and others close by: no one is hurt or falls over. Look at the explosion it shows.
 - [ ] Send an animal to the shafts from in front and from the side, among walls or rocks: it ends up hitched.
 - [ ] Board a wagon with five people and the animal selected: four sit on the bed. Look at them from the front, the back and
       above: nobody floats, sinks or pokes through the canvas, also a Shek, a Hive person and a skeleton.

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Headless checks (2000 ticks plain, 2500 with the script): copies each save to a fresh work folder and runs mod-check with Kenshi Ride, the framework, the add-on and Meitou
 # Mounts: plain mod-check, then the same with the data phase run and the scripted fixture mod (tools/runner), then the save-and-reload
-# scenario, then passengers and packing up, then the edge cases. Reads the game and Steam folders only. VF names another framework folder (a copy of the
+# scenario, then passengers and packing up, then the edge cases, then wrecks and the animal shops' stock. Reads the game and Steam folders only. VF names another framework folder (a copy of the
 # Workshop one, in a folder called VehicleFramework). OLDSAVE names a save the 0.2.0 build made with two two-seat wagons, and
 # EXPECT what it wrote of them (see OldLoadScript.cs); with them it is loaded and checked too. MEITOU_GAME_DIR (or GAME) and MOUNTS name other folders (a git worktree has no Meitou-Mounts beside it
 # that it may build; any checkout with testdata/ and out/ will do).
@@ -47,7 +47,13 @@ for save in "$@"; do
     # 5. Somebody in a bed or paused by a horn, hitching from every side, packing up with an item on the mouse, and a fight with the coachman down.
     HARNESS_SCENARIO=edge dotnet "$H/tools/runner/out/DataCheck.dll" "$WORK/$save" 2350 "$KR" "$VF" \
         "$H/out/MeitouHarness" "$MOUNTS/out/MeitouMounts" "$H/tools/fixture/out" >"$WORK/$save-edge.log" 2>&1 || true
-    for run in base fixture persist crew edge; do
+    # 6. Carts and wagons wrecked standing and under way, with people in them and beside them.
+    HARNESS_SCENARIO=wreck dotnet "$H/tools/runner/out/DataCheck.dll" "$WORK/$save" 2850 "$KR" "$VF" \
+        "$H/out/MeitouHarness" "$MOUNTS/out/MeitouMounts" "$H/tools/fixture/out" >"$WORK/$save-wreck.log" 2>&1 || true
+    # 7. What the engine puts into every animal shop of the world, restocked 200 times each.
+    HARNESS_SCENARIO=shops dotnet "$H/tools/runner/out/DataCheck.dll" "$WORK/$save" 1150 "$KR" "$VF" \
+        "$H/out/MeitouHarness" "$MOUNTS/out/MeitouMounts" "$H/tools/fixture/out" >"$WORK/$save-shops.log" 2>&1 || true
+    for run in base fixture persist crew edge wreck shops; do
         echo "== $save ($run)"
         grep -E 'loaded from|data phase|meitou-harness|harness-fixture|VehicleFramework:|not made|stopped for this world|^save |^PASS|^FAIL|^ok|^DIFF|rror|xception' "$WORK/$save-$run.log" | sort | uniq -c | sed 's/^ *1 //'
     done

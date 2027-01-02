@@ -26,7 +26,8 @@ public sealed class FixtureMod : IMod
         // mod-check builds several worlds: each script listens with a log of its own, which clears when a new world is made.
         var log = new FixtureLog(context.Log, context.LogError);
         framework.AddListener(log);
-        // run.sh picks the scenario: the drive script (none named), "persist", "crew", "edge" or "oldload".
+        framework.AddVehicle(WreckScript.Foreign);
+        // run.sh picks the scenario: the drive script (none named), "persist", "crew", "edge", "wreck", "shops" or "oldload".
         string? scenario = Environment.GetEnvironmentVariable("HARNESS_SCENARIO");
         context.AddSystem("harness-fixture", _ =>
         {
@@ -36,6 +37,8 @@ public sealed class FixtureMod : IMod
                 "persist" => new PersistScript(log),
                 "crew" => new CrewScript(log),
                 "edge" => new EdgeScript(log),
+                "wreck" => new WreckScript(log),
+                "shops" => new ShopScript(log),
                 "oldload" => new OldLoadScript(log),
                 _ => new Script(log),
             };

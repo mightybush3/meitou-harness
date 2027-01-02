@@ -6,6 +6,20 @@ What changes for players, newest first. The form follows [Keep a Changelog 1.1.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+Needs Meitou 0.53.0 or later and Vehicle Framework 0.5.
+
+### Added
+
+- Animal shops now also sell the heavy draft harness, as often as the draft cart kit. Before, you had to craft it.
+
+### Changed
+
+- A destroyed cart or wagon no longer knocks anybody out. The coachman, the passengers and the animal get off and stay on their feet, and
+  people close by are not knocked over either. Before, all of them lay on the ground for 5 to 8 seconds. Somebody who was already knocked
+  out is put down beside the wreck. A hard crash can still hurt people and throw them from their seats, also when it destroys the vehicle.
+
 ## [0.3.0] - 2027-01-01
 
 Needs Meitou 0.53.0 or later and Vehicle Framework 0.5.

@@ -44,6 +44,7 @@ public sealed class HarnessMod : IMod, IModDataPhase
 
         var shared = new KitView();
         framework.AddListener(shared);
+        framework.AddListener(new WreckListener());
         // Ahead of the framework's system, so that a board order is still there to be dealt out.
         context.AddSystem("harness-boarding", _ => new BoardingOrders(context.LogError), SystemAnchor.Before(StandardParts.Animation));
         context.AddSystem("harness", _ => new HarnessSystem(shared, context.LogError), SystemAnchor.End);
